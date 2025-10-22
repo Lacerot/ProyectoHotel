@@ -1,0 +1,713 @@
+﻿
+@{
+    ViewBag.Title = "ListaFactura";
+    Layout = "~/Views/Shared/_Layout.cshtml";
+}
+
+<link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+
+
+<style>
+
+
+    .modal-body {
+        background-color: rgb(0, 34, 68);
+        color: white;
+        padding: 2rem;
+        box-shadow: 0 4px 8px rgba(0, 0, 0, 0.2);
+    }
+
+    .form-control {
+        color: black;
+        /*font-size: 1.2rem;*/
+    }
+    .btn-close {
+        /* Filtra el color del ícono 'x' a blanco para que se vea mejor en un fondo oscuro */
+        filter: invert(1) grayscale(100%) brightness(200%);
+        /* Añade una transición suave para el efecto de movimiento */
+        transition: transform 0.2s ease-in-out;
+    }
+
+        /* Efecto al pasar el cursor sobre el botón */
+        .btn-close:hover {
+            transform: scale(1.2); /* Aumenta el tamaño del ícono en un 20% */
+            opacity: 1; /* Asegura que la transparencia no lo afecte */
+        }
+</style>
+
+
+
+<!-- DataTales Example -->
+<div class="card shadow mb-4">
+    <div class="card-header py-3 bg-primary">
+        <h6 class="m-0 font-weight-bold text-white">Lista de Facturas</h6>
+    </div>
+    <div class="card-body">
+        <div class="form-row justify-content-between">
+            <div class="form-group col-md-3">
+                <button class="btn btn-success btn-sm" type="button" onclick="generarReporte()">Generar Reporte</button>
+            </div>
+            <div class="form-group col-md-3">
+                <div class="row align-items-center">
+                    <label for="cbocategoria" class="col-auto col-form-label">Estado: </label>
+                    <div class="col">
+                        <select class="form-control" id="estadolista">
+                            <option value="1">Activo</option>
+                            <option value="0">Inactivo</option>
+                            <option value="2">Todos</option>
+                        </select>
+
+                    </div>
+                </div>
+            </div>
+        </div>
+        <hr />
+        <div class="row">
+            <div class="col-sm-12">
+                <div class="table-responsive">
+                    <table class="table table-bordered" id="tabla" style="width:100%" cellspacing="0">
+                        <thead>
+                            <tr>
+                                <th>Nro Factura</th>
+
+                                <th>Documento</th>
+                                <th>NIT</th>
+                                <th>Nombre/Razon</th>
+                                <th>Hab</th>
+                                <th>F. Emision</th>
+                                <th>Pago</th>
+
+                                <th>Estado</th>
+
+                                <th></th>
+                            </tr>
+                        </thead>
+                        <tfoot>
+                            <tr>
+                                <th>Nro Factura</th>
+
+                                <th>Documento</th>
+                                <th>NIT</th>
+                                <th>Nombre/Razon</th>
+                                <th>Hab</th>
+                                <th>F. Emision</th>
+                                <th>Pago</th>
+                                <th>Estado</th>
+
+
+                                <th></th>
+                            </tr>
+                        </tfoot>
+                        <tbody></tbody>
+                    </table>
+
+                </div>
+            </div>
+        </div>
+
+    </div>
+</div>
+
+
+
+<!-- Modal -->
+<div class="modal fade" id="FormModal" data-backdrop="static" data-keyboard="false" tabindex="-1" aria-labelledby="staticBackdropLabel" aria-hidden="true">
+    <div class="modal-dialog" role="document">
+        <div class="modal-content">
+            <div class="modal-header bg-primary text-white">
+                <h5 class="modal-title" id="exampleModalLabel">Usuario</h5>
+                <button type="button" class="close" data-dismiss="modal" aria-label="Close">
+                    <span aria-hidden="true">&times;</span>
+                </button>
+            </div>
+            <div class="modal-body">
+                <input id="txtid" type="hidden" value="0" />
+                <form id="formNivel">
+
+                    <div class="row">
+                        <div class="col-sm-12">
+                            <div class="form-group">
+                                <label for="txtdescripcion">Observacion:</label>
+                                <input type="text" class="form-control required" id="txtobservacion" name="descripcion" autocomplete="off">
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="row">
+                        <div class="col-sm-12">
+                            <div class="form-group">
+                                <label for="cboEstado">Estado:</label>
+                                <select id="cboEstado" class="form-control">
+                                    <option value="1">Activo</option>
+                                    <option value="0">No Activo</option>
+                                </select>
+                            </div>
+                        </div>
+                    </div>
+
+                </form>
+
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-danger" data-dismiss="modal">Cerrar</button>
+                <button type="button" class="btn btn-primary" onclick="Guardar()">Guardar</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Modal de informacion -->
+<div class="modal fade" id="ModalVerInformacionFactura" data-backdrop="static" data-keyboard="false" tabindex="-1" aria-labelledby="staticBackdropLabel" aria-hidden="true">
+    <!--
+        CAMBIO #1: Cambiamos 'modal-lg' a 'modal-xl' para hacer el modal extra ancho.
+    -->
+    <div class="modal-dialog modal-xl" role="document">
+        <div class="modal-content">
+            <div class="modal-header bg-primary text-white">
+                <h5 class="modal-title" id="exampleModalLabel">Detalles de la Factura</h5>
+                <button type="button" class="btn-close" data-dismiss="modal" aria-label="Close"/>
+                    
+                
+            </div>
+            <div class="modal-body">
+                <input id="txtid" type="hidden" value="0" />
+                <form>
+                    <!-- Sección 1: Factura -->
+                    <div class="row">
+                        <div class="col-sm-12">
+                            <h4><i class="fas fa-file-invoice"></i> Datos de la Factura</h4>
+                            <hr />
+                        </div>
+                    </div>
+                    <!--
+                        CAMBIO #2: Cambiamos 'col-sm-4' a 'col-sm-3' en cada columna.
+                        Agregamos una CUARTA columna para que haya 4 áreas en la misma fila.
+                        Se han agregado campos adicionales para mostrar más "valores" en cada área.
+                    -->
+                    <div class="row">
+                        <div class="col-sm-3">
+                            <div class="form-group mb-2">
+                                <label for="txtnrofactura">Número de Factura:</label>
+                                <input type="text" class="form-control" id="txtNumeroFactura" autocomplete="off" disabled>
+                            </div>
+                            <div class="form-group">
+                                <label for="txtnrofactura_secundario">Fecha Creacion:</label>
+                                <input type="text" class="form-control" id="txtFecha" autocomplete="off" disabled>
+                            </div>
+                        </div>
+                        <div class="col-sm-3">
+                            <div class="form-group mb-2">
+                                <label for="txtnit">NIT/Cédula:</label>
+                                <input type="text" class="form-control" id="txtnit" autocomplete="off" disabled>
+                            </div>
+                            <div class="form-group">
+                                <label for="txtnit_secundario">Hora Creacion:</label>
+                                <input type="text" class="form-control" id="txtHora" autocomplete="off" disabled>
+                            </div>
+                        </div>
+                        <div class="col-sm-3">
+                            <div class="form-group mb-2">
+                                <label for="txttotalpagado">Observacion:</label>
+                                <input type="text" class="form-control" id="txtObservacionFactura" autocomplete="off" disabled>
+                            </div>
+                        </div>
+                        <div class="col-sm-3">
+                            <div class="form-group mb-2">
+                                <label for="txttotalfactura">Total Factura:</label>
+                                <input type="text" class="form-control" id="txttotalfactura" autocomplete="off" disabled>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Sección 2: Persona -->
+                    <div class="row mt-4">
+                        <div class="col-sm-12">
+                            <h4><i class="fas fa-user"></i> Datos de la Persona</h4>
+                            <hr />
+                        </div>
+                    </div>
+                    <div class="row">
+                        <div class="col-sm-3">
+                            <div class="form-group mb-2">
+                                <label for="txtdocumentopersona">Tipo Documento:</label>
+                                <input type="text" class="form-control" id="txtTipoDocumento" autocomplete="off" disabled>
+                            </div>
+                            <div class="form-group">
+                                <label for="txtdocumentopersona_secundario">Documento:</label>
+                                <input type="text" class="form-control" id="txtDocumento" autocomplete="off" disabled>
+                            </div>
+                        </div>
+                        <div class="col-sm-3">
+                            <div class="form-group mb-2">
+                                <label for="txtnombrepersona">Nombre y Apellido:</label>
+                                <input type="text" class="form-control" id="txtNombreApellido" autocomplete="off" disabled>
+                            </div>
+                            <div class="form-group">
+                                <label for="txtnombrepersona_secundario">FechaNacimientoTexto:</label>
+                                <input type="text" class="form-control" id="txtFechaNacimientoTexto" autocomplete="off" disabled>
+                            </div>
+                        </div>
+                        <div class="col-sm-3">
+                            <div class="form-group mb-2">
+                                <label for="txtapellidopersona">EstadoCivil:</label>
+                                <input type="text" class="form-control" id="txtEstadoCivil" autocomplete="off" disabled>
+                            </div>
+                            <div class="form-group">
+                                <label for="txtapellidopersona_secundario">Procedencia:</label>
+                                <input type="text" class="form-control" id="txtProcedencia" autocomplete="off" disabled>
+                            </div>
+                        </div>
+                        <div class="col-sm-3">
+                            <div class="form-group mb-2">
+                                <label for="txtapellidopersona_completo">Extension:</label>
+                                <input type="text" class="form-control" id="txtExtension" autocomplete="off" disabled>
+                            </div>
+                            <div class="form-group">
+                                <label for="txtapellidopersona_otro">Nacionalidad:</label>
+                                <input type="text" class="form-control" id="txtNacionalidad" autocomplete="off" disabled>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Sección 3: Recepción -->
+                    <div class="row mt-4">
+                        <div class="col-sm-12">
+                            <h4><i class="fas fa-concierge-bell"></i> Datos de la Recepción</h4>
+                            <hr />
+                        </div>
+                    </div>
+                    <div class="row">
+                        <div class="col-sm-3">
+                            <div class="form-group mb-2">
+                                <label for="txtidrecepcion">Fecha de Entrada:</label>
+                                <input type="text" class="form-control" id="txtFechaEntradatexto" autocomplete="off" disabled>
+                            </div>
+                            <div class="form-group">
+                                <label for="txtidrecepcion_secundario">Fecha de Salida Confirmada:</label>
+                                <input type="text" class="form-control" id="txtFechaSalidaConfirmacionTexto" autocomplete="off" disabled>
+                            </div>
+                        </div>
+                        <div class="col-sm-3">
+                            <div class="form-group mb-2">
+                                <label for="txtfechacreacion">Total Pagado:</label>
+                                <input type="text" class="form-control" id="txtTotalPagado" autocomplete="off" disabled>
+                            </div>
+                            <div class="form-group">
+                                <label for="txtfechacreacion_secundario">Observacion:</label>
+                                <input type="text" class="form-control" id="txtObservacionRecepcion" autocomplete="off" disabled>
+                            </div>
+                        </div>
+                        <div class="col-sm-3">
+                            <div class="form-group mb-2">
+                                <label for="txthora">Personas:</label>
+                                <input type="text" class="form-control" id="txtPersonas" autocomplete="off" disabled>
+                            </div>
+                            <div class="form-group">
+                                <label for="txthora_secundario">Hora de Entrada:</label>
+                                <input type="text" class="form-control" id="txtHoraEntrada" autocomplete="off" disabled>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Sección 4: Habitación -->
+                    <div class="row mt-4">
+                        <div class="col-sm-12">
+                            <h4><i class="fas fa-bed"></i> Datos de la Habitación</h4>
+                            <hr />
+                        </div>
+                    </div>
+                    <div class="row">
+                        <div class="col-sm-3">
+                            <div class="form-group mb-2">
+                                <label for="txtnumerohabitacion">Número:</label>
+                                <input type="text" class="form-control" id="txtNumero" autocomplete="off" disabled>
+                            </div>
+                        </div>
+                        <div class="col-sm-3">
+                            <div class="form-group">
+                                <label for="txtnumerohabitacion_secundario">Detalle:</label>
+                                <input type="text" class="form-control" id="txtDetalle" autocomplete="off" disabled>
+                            </div>
+                        </div>
+                        <div class="col-sm-3">
+                            <div class="form-group mb-2">
+                                <label for="txtpiso">Precio:</label>
+                                <input type="text" class="form-control" id="txtPrecio" autocomplete="off" disabled>
+                            </div>
+                        </div>
+                        <div class="col-sm-3">
+                            <div class="form-group">
+                                <label for="txtpiso_secundario">Descripcion :</label>
+                                <input type="text" class="form-control" id="txtDescripcion" autocomplete="off" disabled>
+                            </div>
+                        </div>
+                    </div>
+                </form>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-danger" data-dismiss="modal">Cerrar</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+
+
+@section scripts{
+
+<script>
+
+    var tabladata;
+    var nombreCompleto = "@Session["NombreCompleto"]";
+
+        $(document).ready(function () {
+
+            
+
+            // Si tu aplicación está en un subdirectorio, ajústala (ej. '/MiApp/Facturas/')
+            const BASE_URL_FACTURAS = "/Facturas/";
+
+            $(document).on('click', '.btn-ver', function (event) {
+                var json = $(this).data("informacion");
+
+                // Verificar si NumeroFactura existe y no está vacío
+                if (json && json.NumeroFactura) {
+
+                    //alert(json.oRecepcion.IdRecepcion);
+
+                    const filename = json.oRecepcion.IdRecepcion+"_"+json.NumeroFactura + ".pdf"; // Obtener el nombre del archivo del JSON
+                    const fileUrl = BASE_URL_FACTURAS + filename; // Construir la URL completa
+
+                    // Abrir el PDF en una nueva pestaña
+                    window.open(fileUrl, '_blank');
+                } else {
+                    alert("Error: No se pudo obtener el nombre del PDF desde la información del botón.");
+                }
+            });
+
+
+
+
+            var idtipoUsuario = @Session["oTipoUsuario.IdTipoUsuario"];
+
+            $('#estadolista').change(function () {
+                // Recargamos la tabla para aplicar el nuevo filtro
+                tabladata.ajax.reload();
+            });
+
+            tabladata = $('#tabla').DataTable({
+                responsive: true,
+                "ajax": {
+                    "url": '@Url.Action("verFactura", "Factura")',
+                    "type": "GET",
+                    "datatype": "json",
+                    "dataSrc": function (json) {
+                        var estadoSeleccionado = $('#estadolista').val();
+                        // Filtramos según el estado
+                        return json.data.filter(function (item) {
+                            if (estadoSeleccionado == 2) {
+                                return json.data;
+                            }
+                            else {
+                                return item.Estado == estadoSeleccionado;
+                            }
+
+                        });
+                    }
+                },
+                "columns": [
+                    { "data": "IdFactura"},
+                    { "data": "oRecepcion.oCliente.Documento" },
+                    { "data": "nit" },
+                    { "data": "Nombre"},
+                    { "data": "oRecepcion.oHabitacion.Numero" },
+                    { "data": "Fecha" },
+                    { "data": "Total" },
+                    {
+                        "data": "Estado", "render": function (data) {
+                            if (data == 1) {
+                                return '<span class="badge badge-success p-2">Activo</span>'
+                            } else {
+                                return '<span class="badge badge-danger p-2">No Activo</span>'
+                            }
+                        }
+                    },
+                    {
+                        "data": "IdFactura",
+                        "render": function (data, type, row, meta) {
+
+                            // Botón VER
+                            var botones = $("<button>").addClass("btn btn-primary btn-ver btn-sm").append(
+                                    $("<i>").addClass("fas fa-eye")
+                                ).attr({ "data-informacion": JSON.stringify(row) })[0].outerHTML;
+
+                            // Boton Editar
+                            botones += $("<button>").addClass("btn btn-primary btn-editar btn-sm ml-1").append(
+                                $("<i>").addClass("fas fa-pen")
+                            ).attr({ "data-informacion": JSON.stringify(row) })[0].outerHTML;
+
+                            // Botón LISTA
+                            botones += $("<button>").addClass("btn btn-primary btn-lista btn-sm ml-1").append(
+                                $("<i>").addClass("fas fa-info-circle fa-lg")
+                                ).attr({ "data-informacion": JSON.stringify(row) })[0].outerHTML;
+
+                            // Botón ELIMINAR (solo si NO es tipo 2)
+                            if (idtipoUsuario != 2) {
+                                botones += $("<button>").addClass("btn btn-danger btn-eliminar btn-sm ml-3").append(
+                                        $("<i>").addClass("fas fa-trash")
+                                    ).attr({ "data-informacion": JSON.stringify(row) })[0].outerHTML;
+                            }
+
+                            return botones;
+                        },
+                        "orderable": false,
+                        "searchable": false,
+                        "width": (idtipoUsuario != 2 ? "160px" : "120px") // Ajusta ancho
+                    }
+                ],
+                "columnDefs": [
+                    {
+                        "targets": [0],
+                        "visible": false,
+                        "searchable": false
+                    }
+                ],
+                "order": [[0, "desc"]],
+                "language": {
+                    "url": "https://cdn.datatables.net/plug-ins/1.13.6/i18n/es-ES.json"
+                }
+            });
+
+
+
+
+
+
+
+        });
+
+
+
+        const BASE_URL_FACTURAS = "/Facturas/";
+
+        $(document).on('click', '.btn-lista', function (event) {
+            var json = $(this).data("informacion");
+
+            verInformacionFactura(json);
+
+        });
+
+        function verInformacionFactura(json) {
+
+            //factura
+            $("#txtNumeroFactura").val(json.NumeroFactura);
+            $("#txtFecha").val(json.Fecha);
+            $("#txtHora").val(json.Hora);
+            $("#txtObservacionFactura").val(json.Observacion);
+            $("#txtnit").val(json.nit);
+            $("#txttotalfactura").val(json.Total);
+            
+
+            //Recepcion
+            $("#txtFechaEntradatexto").val(json.oRecepcion.FechaEntradaTexto);
+            $("#txtFechaSalidaConfirmacionTexto").val(json.oRecepcion.FechaSalidaConfirmacionTexto);
+            $("#txtTotalPagado").val(json.oRecepcion.TotalPagado);
+            $("#txtObservacionRecepcion").val(json.oRecepcion.Observacion);
+            $("#txtPersonas").val(json.oRecepcion.Personas);
+            $("#txtHoraEntrada").val(json.oRecepcion.HoraEntradaTexto);
+
+            // Habitacion
+            $("#txtNumero").val(json.oRecepcion.oHabitacion.Numero);
+            $("#txtDetalle").val(json.oRecepcion.oHabitacion.Detalle);
+            $("#txtPrecio").val(json.oRecepcion.oHabitacion.Precio);
+            $("#txtDescripcion").val(json.oRecepcion.oHabitacion.oPiso.Descripcion );
+
+            //Persona
+            $("#txtTipoDocumento").val(json.oRecepcion.oCliente.TipoDocumento);
+            $("#txtDocumento").val(json.oRecepcion.oCliente.Documento);
+            $("#txtNombreApellido").val(json.oRecepcion.oCliente.Nombre+" "+json.oRecepcion.oCliente.Apellido);
+            $("#txtFechaNacimientoTexto").val(json.oRecepcion.oCliente.FechaNacimientoTexto);
+            $("#txtEstadoCivil").val(json.oRecepcion.oCliente.EstadoCivil);
+            $("#txtProcedencia").val(json.oRecepcion.oCliente.Procedencia);
+            $("#txtExtension").val(json.oRecepcion.oCliente.Extension);
+            $("#txtNacionalidad").val(json.oRecepcion.oCliente.Nacionalidad);
+
+
+            $('#ModalVerInformacionFactura').modal('show');
+        }
+
+
+
+        $(document).on('click', '.btn-editar', function (event) {
+            var json = $(this).data("informacion")
+
+            abrirModal(json)
+        });
+
+        function abrirModal(json) {
+
+            if (json != null) {
+
+                $("#txtid").val(json.IdFactura);
+                $("#txtobservacion").val(json.Observacion);
+
+                $("#cboEstado").val(json.Estado == true ? 1 : 0);
+            }
+
+            $('#FormModal').modal('show');
+        }
+
+
+        $(document).on('click', '.btn-eliminar', function (event) {
+            var json = $(this).data("informacion")
+
+
+            swal({
+                title: "Eliminar Factura",
+                //text: "El Usuario pasara a ser Eliminado",
+                icon: "warning",
+                buttons: ["Cancelar", "Aceptar"]
+            })
+                .then((resultado) => {
+                    if (resultado) {
+                        
+                            jQuery.ajax({
+                                url: '@Url.Action("EliminarFactura", "Factura")',
+                                type: "POST",
+                                data: JSON.stringify({ id: json.IdFactura}),
+                                dataType: "json",
+                                contentType: "application/json; charset=utf-8",
+                                success: function (data) {
+
+                                    if (data.resultado) {
+                                        tabladata.ajax.reload();
+                                    } else {
+                                        swal("Lo sentimos", "No se  pudo Eliminar el registro", "warning");
+                                    }
+                                },
+                                error: function (error) {
+                                    console.log(error)
+                                },
+                                beforeSend: function () {
+
+                                },
+                            });
+
+                    }
+                });
+
+
+
+
+
+
+
+        });
+
+
+    function Guardar() {
+        //alert($("#txtid").val() + " :: " + $("#txtobservacion").val() + " :: " + $("#cboEstado").val());
+            var request = {
+                objeto: {
+
+
+                    IdFactura: $("#txtid").val(),
+                    Observacion: $("#txtobservacion").val(),
+                    Estado: $("#cboEstado").val()
+
+                }
+            }
+
+        //alert(request.objeto.IdFactura + " :: " + request.objeto.Observacion + " :: " + request.objeto.Estado);
+
+            jQuery.ajax({
+                url: '@Url.Action("ModificarFactura", "Factura")',
+                type: "POST",
+                data: JSON.stringify(request),
+                dataType: "json",
+                contentType: "application/json; charset=utf-8",
+                success: function (data) {
+
+                    if (data.resultado) {
+                        swal("Listo", "Datos guardados", "success").then((value) => {
+                            tabladata.ajax.reload();
+                            $('#FormModal').modal('hide');
+                        });
+                    } else {
+                        swal("Lo sentimos", "No se  pudo guardar los datos", "warning");
+                    }
+                },
+                error: function (error) {
+                    console.log(error)
+                },
+                beforeSend: function () {
+
+                },
+            });
+
+        }
+
+
+                function generarReporte() {
+                    var datos = tabladata.rows({ search: 'applied' }).data().toArray();
+
+
+
+                    // Mapear a objeto plano para que ASP.NET MVC los reciba bien
+                    var ocupacionesPlanas = datos.map(function(item) {
+                        return {
+                            IdFactura: item.IdFactura,
+                            Fecha: item.Fecha,
+                            nit: item.nit,
+                            Total: item.Total,
+
+                            oRecepcion: {
+
+                                FechaEntradaTexto: item.oRecepcion.FechaEntradaTexto,
+                                FechaSalidaTexto: item.oRecepcion.FechaSalidaTexto,
+
+                                oCliente: {
+                                    Nombre: item.oRecepcion.oCliente.Nombre,
+                                    Apellido: item.oRecepcion.oCliente.Apellido,
+                                    Documento: item.oRecepcion.oCliente.Documento
+                                },
+
+                                oHabitacion: {
+                                    Numero: item.oRecepcion.oHabitacion.Numero
+                                }
+                            }
+                            
+
+                        };
+                    });
+
+                    $.ajax({
+                        url: '@Url.Action("ReporteFacturasPdf", "Factura")',
+                        type: "POST",
+                        data: JSON.stringify(ocupacionesPlanas),   // enviamos array plano
+                        contentType: "application/json; charset=utf-8",
+                        xhrFields: { responseType: 'blob' },
+                        success: function (data, status, xhr) {
+                            // Obtener el nombre del archivo desde la cabecera
+                            var disposition = xhr.getResponseHeader('Content-Disposition');
+                            //var fileName = "ReporteOcupaciones.pdf"; // valor por defecto
+                           // if (disposition && disposition.indexOf('filename=') !== -1) {
+                              var   fileName = disposition.split('filename=')[1].replace(/"/g, '');
+                           // }
+
+                            var blob = new Blob([data], { type: "application/pdf" });
+                            var link = document.createElement("a");
+                            link.href = window.URL.createObjectURL(blob);
+                            link.download = fileName; // usa el nombre que viene del servidor
+                            link.click();
+                        }
+                    });
+                }
+
+
+</script>
+
+}
+
+
+

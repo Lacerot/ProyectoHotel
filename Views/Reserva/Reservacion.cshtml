@@ -1,0 +1,496 @@
+﻿
+@{
+    ViewBag.Title = "Reservar";
+    Layout = "~/Views/Shared/_Layout.cshtml";
+}
+
+<div class="card mb-2">
+    <div class="card-body">
+        <div class="form-row">
+            <div class="col-md-4 mb-2">
+                <label for="inputEmail4">Fecha Entrada:</label>
+                <input type="text" class="form-control" id="txtfechaentrada">
+            </div>
+            <div class="col-md-4 mb-2">
+                <label for="inputPassword4">Fecha Salida:</label>
+                <input type="text" class="form-control" id="txtfechasalida">
+            </div>
+        </div>
+    </div>
+
+</div>
+
+<div class="card">
+
+
+
+    <div class="card-body">
+
+        <div class="form-row justify-content-between">
+            <div class="form-group col-md-5">
+                <div class="row align-items-center">
+                    <label for="cbopiso" class="col-auto col-form-label">Piso: </label>
+                    <div class="col">
+                        <select class="form-control" id="cbopiso"></select>
+                    </div>
+                </div>
+            </div>
+            <!-- Columna para "Categoria" -->
+            <div class="form-group col-md-5">
+                <div class="row align-items-center">
+                    <label for="cbocategoria" class="col-auto col-form-label">Categoria: </label>
+                    <div class="col">
+                        <select class="form-control" id="cbocategoria"></select>
+                    </div>
+                </div>
+            </div>
+
+        </div>
+        
+        <hr />
+        <div id="habitaciones" class="row">
+            <label for="cbocategoria" class="col-auto col-form-label">Categosdsdria: </label>
+        </div>
+    </div>
+</div>
+
+
+
+@section scripts{
+
+    <script>
+        var tabladata;
+
+        $(document).ready(function () {
+
+
+            function setInitialDates() {
+                var today = new Date();
+                $("#txtfechaentrada").datepicker('setDate', today); // Establece la fecha de entrada a hoy
+
+                // Calcular la fecha de salida (hoy + 1 día)
+                var tomorrow = new Date(today);
+                tomorrow.setDate(tomorrow.getDate() + 1);
+
+                $("#txtfechasalida").datepicker('option', 'minDate', tomorrow); // minDate para salida es mañana
+                $("#txtfechasalida").datepicker('setDate', tomorrow); // Establece la fecha de salida a mañana
+            }
+
+            // Inicializar datepicker para txtfechaentrada
+            $("#txtfechaentrada").datepicker({
+                dateFormat: "dd/mm/yy",
+                minDate: 0, // No permite seleccionar días anteriores al día actual
+                onSelect: function (selectedDate) {
+                    // Cuando se selecciona una fecha en Fecha Entrada
+                    var date = $(this).datepicker('getDate');
+                    var nextDay = new Date(date); // Crea una nueva instancia para no modificar 'date' directamente
+                    nextDay.setDate(nextDay.getDate() + 1); // Suma un día para la fecha de salida
+
+                    $("#txtfechasalida").datepicker('option', 'minDate', nextDay); // Establece el minDate para Fecha Salida
+                    $("#txtfechasalida").datepicker('setDate', nextDay); // Establece la fecha de salida automáticamente
+                    $("#txtfechasalida").trigger('change'); // Dispara el evento change si hay lógica dependiente
+
+                    $("#cbocategoria").trigger("change");
+
+                }
+            });
+
+            // Inicializar datepicker para txtfechasalida
+            $("#txtfechasalida").datepicker({
+                dateFormat: "dd/mm/yy",
+                minDate: 0, // Se establecerá dinámicamente por txtfechaentrada
+                // Puedes añadir un onSelect aquí si necesitas lógica cuando se cambia txtfechasalida manualmente
+                onSelect: function (selectedDate) {
+
+                    $("#txtfechaentrada").trigger('change'); // Dispara el evento change si hay lógica dependiente
+
+                    $("#cbocategoria").trigger("change");
+
+                }
+            });
+
+            // Establecer las fechas iniciales al cargar la página
+            setInitialDates();
+
+
+
+
+            jQuery.ajax({
+                url: '@Url.Action("ListarPiso", "Mantenimiento")',
+                type: "GET",
+                data: null,
+                dataType: "json",
+                contentType: "application/json; charset=utf-8",
+                success: function (data) {
+                    $("<option>").attr({ "value": "0"}).text("Todos").appendTo("#cbopiso");
+
+                    $.each(data.data, function (index, value) {
+                        $("<option>").attr({ "value": value.IdPiso }).text(value.Descripcion).appendTo("#cbopiso");
+                    });
+
+                    $("#cbocategoria").val(0);
+
+                    $("#cbopiso").val($("#cbopiso option:first").val());
+
+
+                       
+                    //alert($("#cbocategoria").val());
+
+                    //if ($("#cbocategoria").val() == 0) {
+                    //    $("#cbopiso").trigger("cha");
+                    //}
+                    //else {
+                    //    $("#cbopiso").trigger("change");
+                    //}
+
+                    $("#cbocategoria").trigger("change");
+                    
+                },
+                error: function (error) {
+                    console.log(error)
+                }
+            });
+            
+            
+
+             jQuery.ajax({
+                url: '@Url.Action("ListarCategoria", "Mantenimiento")',
+                type: "GET",
+                data: null,
+                dataType: "json",
+                contentType: "application/json; charset=utf-8",
+                success: function (data) {
+                    $("<option>").attr({ "value": "0" }).text("Todos").appendTo("#cbocategoria");
+
+                    $.each(data.data, function (index, value) {
+                        $("<option>").attr({ "value": value.IdCategoria }).text(value.Descripcion).appendTo("#cbocategoria");
+                    });
+                    $("#cbocategoria").val($("#cbocategoria option:first").val());
+                    $("#cbocategoria").trigger("change");
+                },
+                error: function (error) {
+                    console.log(error)
+                }
+            });
+
+
+            @*var idHabitacionParaConsulta = 16; 
+
+            console.log("Iniciando consulta de disponibilidad para Habitación ID:", idHabitacionParaConsulta);
+
+            // Realizar la llamada AJAX para obtener la disponibilidad de esta habitación
+            jQuery.ajax({
+                url: '@Url.Action("ListarDisponibilidad2", "Gestion")' + '?IdHabitacion=' + idHabitacionParaConsulta,
+                type: "GET",
+                data: null,
+                dataType: "json",
+                contentType: "application/json; charset=utf-8",
+                success: function (data) {
+                    console.log("Respuesta de disponibilidad:", data);
+
+                    if (data && data.data && data.data.length > 0) {
+                        var fechasInfo = "Fechas de Disponibilidad/Actividad para Habitación ID " + idHabitacionParaConsulta + ":\n\n";
+                        $.each(data.data, function (index, item) {
+                            // Asume que 'item' tiene propiedades como TipoRegistro, FechaEntradaTexto, FechaSalidaTexto
+                            fechasInfo += "Tipo: " + item.TipoRegistro + "\n";
+                            fechasInfo += "Entrada: " + item.FechaEntradaTexto + "\n";
+                            fechasInfo += "Salida: " + item.FechaSalidaTexto + "\n\n";
+                        });
+                        //alert(fechasInfo); // Mostrar el alert con todas las fechas
+                    } else {
+                        alert("No hay fechas de actividad registradas para la Habitación ID " + idHabitacionParaConsulta + ".");
+                    }
+                },
+                error: function (xhr, status, error) {
+                    console.error("Error en la consulta de disponibilidad:", status, error, xhr.responseText);
+                    alert("Error al cargar las fechas de disponibilidad para la Habitación ID " + idHabitacionParaConsulta + ".");
+                }
+            });*@
+            
+            
+        });
+
+        
+        $("#cbocategoria").on("change", function (e) {
+
+            //alert($("#cbocategoria").val());
+
+            //$("#cbopiso").val($("#cbopiso option:first").val());
+            //alert($("#cbocategoria").val() + " aqui");
+
+            if ($("#cbocategoria").val() == 0) {
+                //alert("hola");
+                $("#cbopiso").trigger("change");
+
+            }
+
+            //if ($("#cbocategoria").val() == null) {
+            //    $("#cbopiso").trigger("cha");
+            //}
+
+            else {
+                
+                $("#cbopiso").trigger("change");
+            }
+
+        })
+
+        //let conteo = 0;
+        
+        $("#cbopiso").on("change", function (e) {
+
+            var fechaEntrada = $("#txtfechaentrada").val().split("/").reverse().join("-");
+            var fechaSalida = $("#txtfechasalida").val().split("/").reverse().join("-");
+
+            var request = {
+                objeto: {
+                    IdPiso: $("#cbopiso option:selected").val(),
+                    FechaEntrada: fechaEntrada,
+                    FechaSalida: fechaSalida,
+                    IdCategoria: $("#cbocategoria option:selected").val()
+                }
+            }
+
+            //alert(fechaEntrada +" ::: "+ fechaSalida + " ::: " + request.objeto.IdCategoria + " ::: " + request.objeto.IdPiso);
+
+
+            jQuery.ajax({
+                url: '@Url.Action("ListarHabitacion", "Reserva")',
+                type: "POST",
+                data: JSON.stringify(request),
+                dataType: "json",
+                contentType: "application/json; charset=utf-8",
+                success: function (data) {
+
+
+                    //alert(data.IdCategoria);
+
+
+
+                        $("#habitaciones").html("");
+                    $.each(data.data, function (index, value) {
+                        var clase = "";
+                        var icono = "";
+
+
+
+                        switch (value.oEstadoHabitacion.IdEstadoHabitacion) {
+                            case 1:
+                                clase = "success";
+                                icono = "fas fa-box";
+                                break;
+                            case 2:
+                                clase = "danger";
+                                icono = "fas fa-bed";
+                                break;
+                            default:
+                                clase = "info";
+                                icono = "fas fa-air-freshener";
+                        }
+
+
+                        if (value.oEstadoHabitacion.Estado) { // que solo muestre las habitaciones con ESTADO = True
+
+                            
+
+                                $("<div>").addClass("col-xl-3 col-md-6 mb-4").append(
+                                    $("<div>").addClass("card border-" + clase + " rounded-0").append(
+                                        $("<div>").addClass("card-body").append(
+                                            $("<div>").addClass("row no-gutters align-items-center").append(
+                                                $("<div>").addClass("col mr-2").append(
+                                                    $("<div>").addClass("h5 mb-0 font-weight-bold text-gray-800").text("NRO: " + value.Numero),
+                                                    $("<div>").addClass("text-xs font-weight-bold text-" + clase + " text-uppercase mb-1 mt-1").text("Categoria: " + value.oCategoria.Descripcion),
+                                                    $("<div>").addClass("text-sm text-black").text("Bs. " + value.Precio),
+                                                ),
+                                                $("<div>").addClass("col-auto").append(
+                                                    $("<i>").addClass(icono + " fa-2x text-" + clase)
+                                                )
+                                            )
+                                        ),
+                                        $("<div>").addClass("card-footer d-flex bg-" + clase + " align-items-center justify-content-between rounded-0").append(
+                                            $("<a>").addClass("small text-white stretched-link text-uppercase font-weight-bold select-habitacion").text(value.oEstadoHabitacion.Descripcion).data("info", JSON.stringify({ idhabitacion: value.IdHabitacion, idestadohabitacion: value.oEstadoHabitacion.IdEstadoHabitacion })),
+                                            $("<div>").addClass("small text-white").append($("<i>").addClass("fas fa-angle-right"))
+                                        )
+                                    )
+                                ).appendTo("#habitaciones");
+                            
+
+
+
+                           
+
+                        }
+
+                    });
+
+                    
+                },
+                error: function (error) {
+                    console.log(error)
+                }
+            });
+        })
+
+        //function cuadrohabitacion(json) {
+
+        //    alert(json.oCategoria.Descripcion);
+        //}
+
+        function parseDateString(dateString) {
+            var parts = dateString.split("/");
+            // new Date(año, mes-1, día)
+            var date = new Date(parseInt(parts[2]), parseInt(parts[1]) - 1, parseInt(parts[0]));
+            date.setHours(0, 0, 0, 0); // Establecer la hora a medianoche para solo comparar fechas
+            return date;
+        }
+
+        
+        @*$("#cbopiso").on("cha", function (e) {
+            
+
+            //alert("hola2");
+
+            if ($("#cbocategoria").val() == 0) {
+                $("#cbopiso").trigger("cha");
+            }
+            else {
+
+
+
+
+                jQuery.ajax({
+                url: '@Url.Action("ListarHabitacion", "Reserva")' + '?idpiso=' + $("#cbopiso option:selected").val() ,
+                type: "GET",
+                data: null,
+                dataType: "json",
+                contentType: "application/json; charset=utf-8",
+                success: function (data) {
+
+                    
+
+
+
+
+                        $("#habitaciones").html("");
+                    $.each(data.data, function (index, value) {
+                        var clase = "";
+                        var icono = "";
+
+
+
+                        switch (value.oEstadoHabitacion.IdEstadoHabitacion) {
+                            case 1:
+                                clase = "success";
+                                icono = "fas fa-box";
+                                break;
+                            case 2:
+                                clase = "danger";
+                                icono = "fas fa-bed";
+                                break;
+                            default:
+                                clase = "info";
+                                icono = "fas fa-air-freshener";
+                        }
+
+
+                        if (value.oEstadoHabitacion.Estado) { // que solo muestre las habitaciones con ESTADO = True
+
+                            //alert()
+                            if ($("#cbocategoria").val() == value.oCategoria.IdCategoria) {
+
+                                $("<div>").addClass("col-xl-3 col-md-6 mb-4").append(
+                                    $("<div>").addClass("card border-" + clase + " rounded-0").append(
+                                        $("<div>").addClass("card-body").append(
+                                            $("<div>").addClass("row no-gutters align-items-center").append(
+                                                $("<div>").addClass("col mr-2").append(
+                                                    $("<div>").addClass("h5 mb-0 font-weight-bold text-gray-800").text("NRO: " + value.Numero),
+                                                    $("<div>").addClass("text-xs font-weight-bold text-" + clase + " text-uppercase mb-1 mt-1").text("Categoria: " + value.oCategoria.Descripcion),
+                                                ),
+                                                $("<div>").addClass("col-auto").append(
+                                                    $("<i>").addClass(icono + " fa-2x text-" + clase)
+                                                )
+                                            )
+                                        ),
+                                        $("<div>").addClass("card-footer d-flex bg-" + clase + " align-items-center justify-content-between rounded-0").append(
+                                            $("<a>").addClass("small text-white stretched-link text-uppercase font-weight-bold select-habitacion").text(value.oEstadoHabitacion.Descripcion).data("info", JSON.stringify({ idhabitacion: value.IdHabitacion, idestadohabitacion: value.oEstadoHabitacion.IdEstadoHabitacion })),
+                                            $("<div>").addClass("small text-white").append($("<i>").addClass("fas fa-angle-right"))
+                                        )
+                                    )
+                                ).appendTo("#habitaciones");
+                            }
+
+
+
+                           
+
+                        }
+
+                    });
+
+                    
+                },
+                error: function (error) {
+                    console.log(error)
+                }
+            });
+
+            }
+
+            
+
+        })*@
+
+
+        $(document).on('click', '.select-habitacion', function (event) {
+            var json = JSON.parse( $(this).data("info"))
+
+            //if (json.idestadohabitacion == 1) {
+            if (json.idestadohabitacion == 3) {
+
+                swal({
+                    title: "Terminar Limpieza",
+                    text: "A continuación el estado de la habitación será DISPONIBLE",
+                    icon: "warning",
+                    buttons: ["Cancelar", "Aceptar"]
+                })
+                    .then((resultado) => {
+                        if (resultado) {
+                            jQuery.ajax({
+                                url: '@Url.Action("ActualizarEstadoHabitacion", "Gestion")' + "?idhabitacion=" + json.idhabitacion + "&idestadohabitacion=1",
+                                type: "GET",
+                                data: null,
+                                dataType: "json",
+                                contentType: "application/json; charset=utf-8",
+                                success: function (data) {
+                                    $("#cbopiso").trigger("change");
+                                },
+                                error: function (error) {
+                                    console.log(error)
+                                }
+                            });
+                        }
+                    });
+
+            }
+            else {
+
+                var fechaEntrada = $("#txtfechaentrada").val(); 
+                var fechaSalida = $("#txtfechasalida").val();
+
+                window.location.href = "@Url.Action("ReservacionRegistro", "Reserva")" + 
+                       "?idhabitacion=" + json.idhabitacion +
+                       "&fechaentrada=" + fechaEntrada + // <-- Nuevo parámetro
+                       "&fechasalida=" + fechaSalida;   // <-- Nuevo parámetro
+            }
+
+
+            console.log(json);
+            
+        });
+
+       
+
+      
+    </script>
+
+}

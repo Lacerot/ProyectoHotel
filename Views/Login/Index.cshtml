@@ -1,0 +1,605 @@
+﻿
+@{
+    Layout = null;
+}
+
+
+<!DOCTYPE html>
+
+<html>
+<head>
+    <meta name="viewport" content="width=device-width" />
+    <title>Index</title>
+    @Styles.Render("~/Content/css")
+    
+    
+    
+    <style>
+
+
+
+        body{
+
+            background: url('/Imagenes/fondo.jpg') no-repeat center center fixed;
+            background-size: cover;
+
+        }
+
+        .modal-body {
+            background-color: rgb(0, 34, 68);
+        }
+        .modal-footer {
+            background-color: rgb(0, 34, 68);
+        }
+
+
+        .col-6 {
+            background-color: rgb(1, 200, 200);
+
+
+            /*background-color: rgb(0, 34, 68);
+
+                este sirve para el color azul oscuro
+
+            */
+        }
+
+
+
+    </style>
+
+
+
+</head>
+<body>
+    <div class="container">
+        <!-- Outer Row -->
+        <div class="row justify-content-center">
+            <div class="col-xl-10 col-lg-12 col-md-9">
+                <div class="card o-hidden border-0 shadow-lg my-5">
+                    <div class="card-body p-0">
+                        <!-- Nested Row within Card Body -->
+                        <div class="row">
+                            <div class="col-6">
+                                <img src="@Url.Content("~/Imagenes/lasvinas.jpg")" style="width: 100%;height: 500px;" class="border-right border-primary" />
+                            </div>
+                            <div class="col-6">
+                                <div class="p-5">
+                                    <div class="text-center">
+
+                                        <img src="@Url.Content("~/Imagenes/usuario.png")" style="width: 70%;height: 150px; margin-bottom: 20px;" />
+
+
+                                    </div>
+
+                                    @*<div class="text-center>
+                                            <h1 class="h4 text-gray-900 mb-4">Bienvenido</h1>
+                                        </div>*@
+
+
+
+
+                                    <form class="user" action="@Url.Action("Index","Login")" method="post">
+                                        <div class="form-group">
+                                            <input type="text" class="form-control form-control-user" name="user" placeholder="Usuario" value="Konoe@gmail.com">
+                                        </div>
+                                        <div class="form-group">
+                                            <input type="password" class="form-control form-control-user" name="clave" placeholder="Contraseña" value="123">
+                                        </div>
+                                        <div class="form-group">
+                                            @{if (ViewBag.Error != null)
+                                                {
+                                                    <div class="alert alert-danger" role="alert">
+                                                        @ViewBag.Error
+                                                    </div>
+                                                }
+                                            }
+                                        </div>
+                                        <button class="btn btn-primary btn-block btn-user" type="submit">Iniciar Sesion</button>
+
+                                    </form>
+
+
+
+
+                                    <hr>
+                                    @*<div class="text-center justify-content-center">
+                                        <p class="text-primary mb-0">
+                                            <button id="btnEjecutarPython" class="btn btn-danger" onclick="ejecutarPython()">
+
+                                                Ejecutar Python
+
+                                            </button>
+                                        </p>
+                                    </div>*@
+
+
+                                    <div class="text-center justify-content-center">
+                                        <p class="text-primary mb-0" style="cursor: pointer; color: blue;" onclick="usuario(null)" onmouseover="this.style.color='red'" onmouseout="this.style.color='blue'">
+
+                                            Olvidé mi Contraseña
+
+                                        </p>
+                                    </div>
+
+
+
+
+
+
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+
+
+    <!-- usuario -->
+    <div class="modal fade" id="FormModal" data-backdrop="static" data-keyboard="false" tabindex="-1" aria-labelledby="staticBackdropLabel" aria-hidden="true">
+        <div class="modal-dialog" role="document">
+            <div class="modal-content">
+                <div class="modal-header bg-primary text-white">
+                    <h5 class="modal-title" id="exampleModalLabel">
+
+                        Resetear Contraseña
+
+                    </h5>
+                    <button type="button" class="close" data-dismiss="modal" aria-label="Close">
+                        <span aria-hidden="true">&times;</span>
+                    </button>
+                </div>
+                <div class="modal-body">
+                    <input id="txtid" type="hidden" value="0" />
+                    <form id="formNivel">
+
+                        <div class="row">
+                            <div class="col-sm-12">
+                                <div class="form-group">
+                                    <label for="txtdescripcion">
+
+                                        Documento
+
+                                    </label>
+                                    <input type="text" class="form-control required" id="txtdocumento" name="descripcion" autocomplete="off">
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="row">
+                            <div class="col-sm-12">
+                                <div class="form-group">
+                                    <label for="txtdescripcion">
+
+                                        Nombre de Usuario
+
+                                    </label>
+                                    <input type="text" class="form-control required" id="txtnombreUsuario" name="descripcion" autocomplete="off">
+                                </div>
+                            </div>
+                        </div>
+
+
+
+                    </form>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-danger" data-dismiss="modal">
+
+                        Cerrar
+
+                    </button>
+                    <button type="button" class="btn btn-primary" onclick="ValidarUsuario()">
+
+                        Siguiente
+
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+
+
+    <!-- pregunta -->
+    <div class="modal fade" id="FormModal2" data-backdrop="static" data-keyboard="false" tabindex="-1" aria-labelledby="staticBackdropLabel" aria-hidden="true">
+        <div class="modal-dialog" role="document">
+            <div class="modal-content">
+                <div class="modal-header bg-primary text-white">
+                    <h5 class="modal-title" id="exampleModalLabel">
+
+                        Resetear Contraseña
+
+                    </h5>
+                    <button type="button" class="close" data-dismiss="modal" aria-label="Close">
+                        <span aria-hidden="true">&times;</span>
+                    </button>
+                </div>
+                <div class="modal-body">
+                    <input id="txtid" type="hidden" value="0" />
+                    <form id="formNivel">
+
+
+
+                        <div class="row">
+                            <div class="col-sm-12">
+                                <div class="form-group">
+                                    <label for="txtdescripcion">
+
+                                        Pregunta de Seguridad
+
+                                    </label>
+                                    <input type="text" class="form-control required" id="txtpregunta" name="descripcion" autocomplete="off">
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="row">
+                            <div class="col-sm-12">
+                                <div class="form-group">
+                                    <label for="txtdescripcion">
+
+                                        Respuesta
+
+                                    </label>
+                                    <input type="text" class="form-control required" id="txtrespuesta" name="descripcion" autocomplete="off">
+                                </div>
+                            </div>
+                        </div>
+
+
+
+                    </form>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-danger" data-dismiss="modal">
+
+                        Cerrar
+
+                    </button>
+                    <button type="button" class="btn btn-primary" onclick="ConfirmarPregunta(null)">
+
+                        Siguiente
+
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+
+
+
+    <!-- cambiar clave -->
+    <div class="modal fade" id="FormModal3" data-backdrop="static" data-keyboard="false" tabindex="-1" aria-labelledby="staticBackdropLabel" aria-hidden="true">
+        <div class="modal-dialog" role="document">
+            <div class="modal-content">
+                <div class="modal-header bg-primary text-white">
+                    <h5 class="modal-title" id="exampleModalLabel">
+
+                        Resetear Contraseña
+
+                    </h5>
+                    <button type="button" class="close" data-dismiss="modal" aria-label="Close">
+                        <span aria-hidden="true">&times;</span>
+                    </button>
+                </div>
+                <div class="modal-body">
+                    <input id="txtid" type="hidden" value="0" />
+                    <form id="formNivel">
+
+
+
+                        <div class="row">
+                            <div class="col-sm-12">
+                                <div class="form-group">
+                                    <label for="txtdescripcion">
+
+                                        Nueva Contraseña
+
+                                    </label>
+                                    <input type="text" class="form-control required" id="txtnuevaclave" name="descripcion" autocomplete="off">
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="row">
+                            <div class="col-sm-12">
+                                <div class="form-group">
+                                    <label for="txtdescripcion">
+
+                                        Confirmar Contraseña
+
+                                    </label>
+                                    <input type="text" class="form-control required" id="txtconfirmarclave" name="descripcion" autocomplete="off">
+                                </div>
+                            </div>
+                        </div>
+
+
+
+                    </form>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-danger" data-dismiss="modal">
+
+                        Cerrar
+
+                    </button>
+                    <button type="button" class="btn btn-primary" onclick="guardarclave()">
+
+                        Guardar
+
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+
+
+
+
+    @Scripts.Render("~/bundles/bootstrap")
+
+
+    <script>
+
+
+
+
+
+        function usuario(json) {
+            $("#txtnombreUsuario").val("");
+            $("#txtdocumento").val("");
+            $('#FormModal').modal('show');
+        }
+
+
+        function ValidarUsuario() {
+            var usuario = $("#txtnombreUsuario").val().trim(); // Obtener el valor ingresado
+            var documento = $("#txtdocumento").val().trim();
+                //console.log("Hola, esto se imprimirá en la consola del navegador." + usuario);
+
+
+            if (usuario === "" || documento === "") {
+                swal({
+                    title: "Error al Verificar",
+                    text: "Porfavor ingrese sus datos en ambas casillas",
+                    icon: "warning",
+                    buttons: ["Aceptar"]
+                })
+                return;
+            }
+
+            var request = { nombreUsuario: usuario, documentoUsuario: documento }; // Objeto con el usuario a validar
+
+            //alert(request.documentoUsuario);
+
+            $.ajax({
+                url: '@Url.Action("ValidarUsuario", "Usuario")', // Llamar al método en el controlador
+                type: "POST",
+                data: JSON.stringify(request),
+               dataType: "json",
+                contentType: "application/json; charset=utf-8",
+                success: function (data) {
+
+                    if (data.existe.IdUsuario > 0) {
+
+                     //   alert("El usuario " + data.existe.IdPersona + " : " + data.existe.Pregunta);
+                        
+                        pregunta(data.existe); // Si el usuario existe, abrir el siguiente modal
+
+
+                    } else {
+                        //alert("El usuario no existe. Verifique e intente nuevamente.");
+                        swal({
+                            title: "Datos Incorrectos",
+                            text: "Porfavor verifique sus datos",
+                            icon: "warning",
+                            buttons: ["Aceptar"]
+                        })
+                    }
+                },
+                error: function (error) {
+                    console.log(error);
+                    alert("Error al consultar el usuario.");
+               }
+            });
+        } 
+
+
+
+
+        function pregunta(json) {
+        //    alert("ID del usuario recibido en pregunta(): " + json); // Verifica en la consola
+
+
+            $("#txtpregunta").val(json.Pregunta);
+
+            //alert(":: " + json.Respuesta);
+
+            window.respuestaCorrecta = json.Respuesta;
+
+            window.IdUsuario = json.IdUsuario;
+
+            
+
+            $('#FormModal').modal('hide'); // Cierra el primer modal
+            setTimeout(function () {
+                $('#FormModal2').modal('show'); // Abre el segundo modal
+            }, 200); // Espera 200ms para evitar superposición de modales
+        }
+
+
+        function ConfirmarPregunta(json) {
+
+            
+
+            var respuestaUsuario = $("#txtrespuesta").val().trim();
+
+            if (respuestaUsuario === window.respuestaCorrecta) {
+
+                //alert("se hizo  " + respuestaUsuario + " :: " + window.IdPersona);
+
+                cambiarclave();
+            }
+            else {
+                swal("Respuesta Incorrecta", "Reintente de nuevo", "warning")
+            }
+        }
+
+
+
+
+        function cambiarclave() {
+
+            //alert("se hizo  " +  window.IdPersona);
+
+            $('#FormModal2').modal('hide'); // Cierra el primer modal
+            setTimeout(function () {
+                $('#FormModal3').modal('show'); // Abre el segundo modal
+            }, 200); // Espera 500ms para evitar superposición de modales
+
+            
+
+        }
+
+
+        function guardarclave() {
+
+            var clave = $("#txtnuevaclave").val().trim(); // Obtener el valor ingresado
+            var confclave = $("#txtconfirmarclave").val().trim();
+
+            //alert(clave + " ::  " + confclave);
+
+           //     console.log("Hola, esto se imprimirá en la consola del navegador." + clave);
+
+            if (clave === "" || confclave === "") {
+                //alert("Por favor, ingrese ambas claves.");
+                swal({
+                    title: "Error al Confirmar.",
+                    text: "Se debe ingresar ambas claves",
+                    icon: "warning",
+                    buttons: ["Aceptar"]
+                })
+                return;
+            }
+
+            if (clave !== confclave) {
+                //alert("Las claves no coinciden. Verifique e intente nuevamente.");
+                swal({
+                    title: "Las claves deben coincidir.",
+                    text: "Verifique e intente nuevamente",
+                    icon: "warning",
+                    buttons: ["Aceptar"]
+                })
+
+                return;
+            }
+
+            if (clave === confclave) {
+
+                //alert(window.IdPersona);
+
+                var request = {
+
+                    IdUsuario: window.IdUsuario,
+                    NuevaClave: clave
+                }; // Objeto con el usuario a validar
+
+                //alert();
+
+                $.ajax({
+                url: '@Url.Action("CambiarClave", "Usuario")', // Llamar al método en el controlador
+                type: "POST",
+                data: JSON.stringify(request),
+               dataType: "json",
+                contentType: "application/json; charset=utf-8",
+                success: function (data) {
+
+                    if (data.clave) {
+
+                        swal("Listo", "La Clave fue cambiada", "success").then((value) => {
+                            $('#FormModal3').modal('hide');
+                        });
+                        
+
+                    } else {
+                        swal("Error", "Reintente de nuevo", "warning")
+                    }
+                },
+                error: function (error) {
+                    console.log(error);
+                    //alert("Error al consultar el usuario.");
+               }
+            });
+
+            }
+
+            
+
+        }
+
+
+
+        // Función para ejecutar el script Python al hacer clic en el botón  
+
+        // OCRRRRRR
+
+        //function ejecutarPython() {
+        //    fetch('/Login/EjecutarPython', {
+        //        method: 'GET'
+        //    })
+        //        .then(response => response.json())
+        //        .then(data => {
+        //            if (data.success) {
+        //                console.log(" Python ejecutado correctamente:");
+        //                console.log(data.message);
+        //                alert("Python ejecutado correctamente (revisa la consola).");
+        //            } else {
+        //                console.error(" Hubo un error:");
+        //                console.error(data.message);
+        //                alert("Hubo un error (revisa la consola).");
+        //            }
+        //        })
+        //        .catch(error => console.error('Error:', error));
+        //}
+
+
+        // TESERACT
+
+        function ejecutarPython() {
+            fetch('/Login/EjecutarPython2')
+                .then(response => response.json())
+                .then(data => {
+                    if (data.success) {
+                        let resultados = data.data; // ya es JSON
+                        console.log("Resultados:", resultados);
+                        alert(
+                            "Nombres: " + resultados.Nombres + "\n" +
+                            "Apellidos: " + resultados.Apellidos + "\n" +
+                            "Fecha: " + resultados["Fecha de Nacimiento"] + "\n" +
+                            "Lugar: " + resultados["Lugar de Nacimiento"] + "\n" +
+                            "Estado Civil: " + resultados["Estado Civil"]
+                        );
+
+
+                    } else {
+                        console.error("Hubo un error:", data.message);
+                    }
+                })
+                .catch(error => console.error('Error:', error));
+        }
+
+
+
+
+    </script>
+
+
+</body>
+</html>

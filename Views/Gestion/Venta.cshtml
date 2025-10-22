@@ -1,0 +1,453 @@
+﻿@model ProyectoHotel.Models.Recepcion
+
+@{
+    ViewBag.Title = "Venta";
+    Layout = "~/Views/Shared/_Layout.cshtml";
+}
+
+
+<link rel="stylesheet" href="~/css/Colores.css" />
+
+
+<input type="hidden" value="@Html.DisplayTextFor(model => model.IdRecepcion)" id="txtidrecepcion" />
+<div class="card shadow-sm">
+    <div class="card-body  p-3">
+        <input type="hidden" value="@Html.DisplayTextFor(model => model.oHabitacion.IdHabitacion)" id="txtidhabitacion" />
+        <h6 class="card-title font-weight-bold text-primary">Resumen de la Habitación</h6>
+
+        <div class="form-row">
+            <div class="col-md-3">
+                <label class="form-text font-weight-bold mb-0">Número:</label>
+                <label class="form-text">@Html.DisplayTextFor(model => model.oHabitacion.Numero)</label>
+            </div>
+            <div class="col-md-3">
+                <label class="form-text font-weight-bold mb-0">Detalles:</label>
+                <label class="form-text">@Html.DisplayTextFor(model => model.oHabitacion.Detalle)</label>
+            </div>
+            <div class="col-md-3">
+                <label class="form-text font-weight-bold mb-0">Categoria:</label>
+                <label class="form-text">@Html.DisplayTextFor(model => model.oHabitacion.oCategoria.Descripcion)</label>
+            </div>
+            <div class="col-md-3">
+                <label class="form-text font-weight-bold mb-0">Piso:</label>
+                <label class="form-text">@Html.DisplayTextFor(model => model.oHabitacion.oPiso.Descripcion)</label>
+            </div>
+        </div>
+        <div class="form-row">
+            <div class="col-md-3">
+                <label class="form-text font-weight-bold mb-0">Cliente:</label>
+                <label class="form-text mb-0">@Html.DisplayTextFor(model => model.oCliente.Nombre) @Html.DisplayTextFor(model => model.oCliente.Apellido)</label>
+            </div>
+            <div class="col-md-3">
+                <label class="form-text font-weight-bold mb-0">Nro. Documento:</label>
+                <label class="form-text mb-0">@Html.DisplayTextFor(model => model.oCliente.Documento)</label>
+            </div>
+            <div class="col-md-3">
+                <label class="form-text font-weight-bold mb-0">Fecha Entrada:</label>
+                <label class="form-text mb-0">@Html.DisplayTextFor(model => model.FechaEntradaTexto)</label>
+            </div>
+            <div class="col-md-3">
+                <label class="form-text font-weight-bold mb-0">Fecha Salida:</label>
+                <label class="form-text mb-0">@Html.DisplayTextFor(model => model.FechaSalidaTexto)</label>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="card mt-3 shadow-sm">
+    <div class="card-header card-title font-weight-bold text-primary">
+        Detalle venta
+    </div>
+    <div class="card-body p-3">
+        <div class="form-row align-items-end">
+            <div class="col-md-2">
+                <label for="validationCustom01">Tipo:</label>
+                <select id="cbotipo" class="form-control">
+                    <option value="1">Producto</option>
+                    <option value="0">Servicio</option>
+                </select>
+            </div>
+            <div class="col-md-2">
+                <label for="validationCustom01">Ofrecer:</label>
+                <select id="cboproducto" class="form-control"></select>
+            </div>
+            <div id="grupo-disponible" class="col-md-2">
+                <label>Disponible</label>
+                <input type="text" id="txtcantidadreal" class="form-control" readonly />
+            </div>
+            <div class="col-md-2">
+                <label for="validationCustom01">Precio:</label>
+                <input type="text" class="form-control" id="txtprecio" disabled="disabled">
+            </div>
+            <div id="grupo-cantidad" class="col-md-2">
+                <label>Cantidad</label>
+                <input type="number" id="txtcantidad" class="form-control" min="1" value="1" />
+            </div>
+
+            <div class="col-md-2">
+                <button id="btnagregarproducto" class="btn btn-success btn-block" type="button">Agregar</button>
+            </div>
+        </div>
+        <hr />
+
+        <div class="row">
+            <div class="col-12">
+                <table class="table table-bordered table-sm" id="tbventa">
+                    <thead class="thead-dark">
+                        <tr>
+                            <th></th>
+                            <th scope="col" id="th-nombre">Producto</th>
+                            <th scope="col" id="th-cantidad">Cantidad</th>
+                            <th scope="col" id="th-precio">Precio Unitario</th>
+                            <th scope="col" id="th-subtotal">Sub Total</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+
+                    </tbody>
+                </table>
+            </div>
+            
+        </div>
+        <div class="row justify-content-end">
+            <div class="col-3 align-self-end">
+                <table class="table table-sm border-dark border-right border-top border-bottom">
+                    <tr>
+                        <td class="bg-dark text-white">Total Pagar</td>
+                        <td><label id="lbltotalpagar" class="m-0">0</label></td>
+                    </tr>
+                </table>
+            </div>
+            
+        </div>
+        <hr />
+        <div class="row justify-content-end">
+            <div class="col-4">
+                <div class="input-group">
+                    <div class="input-group-prepend">
+                        <label class="input-group-text" for="inputGroupSelect01">Estado Venta</label>
+                    </div>
+                    <select class="custom-select" id="cboestadoventa">
+                        <option value="Pendiente">Pendiente</option>
+                        <option value="Cancelado">Cancelado</option>
+                    </select>
+                </div>
+            </div>
+            <div class="col-2">
+                <button id="btnfinalizarventa" class="btn btn-primary btn-block" type="button">Finalizar Venta</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+
+@section scripts{
+
+    <script>
+        var tabladata;
+        var idUsuario = @Session["IdUsuario"]; // el id del usuario que logeo
+        //alert("hola "+ idUsuario);
+
+
+
+
+        $(document).ready(function () {
+
+
+            // Carga inicial como Producto
+            cargarDatos("1");                 // Llama a tu función que llena el combo
+            mostrarCamposProducto(true);      // Muestra stock/cantidad
+
+            // Cuando cambia el tipo
+            $("#cbotipo").on("change", function () {
+                var tipo = $(this).val();
+
+                if (tipo === "1") {
+                    mostrarCamposProducto(true);      // vuelve a mostrar
+                    cargarDatos("1");                 // lista productos
+                } else {
+                    mostrarCamposProducto(false);     // oculta
+                    cargarDatos("0");                 // lista servicios
+                }
+            });
+
+            // Función para mostrar/ocultar los campos de stock y cantidad
+            function mostrarCamposProducto(mostrar) {
+                if (mostrar) {
+                    $("#grupo-disponible").show();
+                    $("#grupo-cantidad").show();
+                } else {
+                    $("#grupo-disponible").hide();
+                    $("#grupo-cantidad").hide();
+                }
+            }
+
+            // Función para cargar productos o servicios
+            function cargarDatos(tipo) {
+                var url = tipo === "1"
+                    ? '@Url.Action("ListarProducto", "Tienda")'
+                    : '@Url.Action("ListarServicio", "Tienda")';
+
+                $("#cboproducto").empty();
+                $("#txtprecio").val("");
+                $("#txtcantidadreal").val("");
+
+                $.ajax({
+                    url: url,
+                    type: "GET",
+                    dataType: "json",
+                    success: function (data) {
+                        $.each(data.data, function (i, v) {
+                            if (v.Estado) {
+                                $("<option>")
+                                    .val(tipo === "1" ? v.IdProducto : v.IdServicio)
+                                    .data("precio", v.Precio)
+                                    .data("detalle", v.Detalle)
+                                    .data("cantidad", tipo === "1" ? v.Cantidad : 1)
+                                    .text(v.Nombre)
+                                    .appendTo("#cboproducto");
+                            }
+                        });
+                        $("#cboproducto").val($("#cboproducto option:first").val());
+                        $("#cboproducto").trigger("change");
+                    },
+                    error: function (err) { console.log(err); }
+                });
+            }
+
+
+
+            // Por defecto: Producto
+            $("#cbotipo").val("1"); // 1 = Producto
+            actualizarEncabezado("1");
+
+            // Cuando cambia a Servicio o Producto
+            $("#cbotipo").on("change", function () {
+                var tipo = $(this).val(); // 1 = Producto, 0 = Servicio
+
+                $("#lbltotalpagar").text("0");
+
+                // Limpiar la tabla al cambiar de tipo
+                $("#tbventa tbody").empty();
+
+                // Actualizar encabezados según tipo
+                if (tipo === "1") {
+                    $("#th-nombre").text("Producto");
+                    $("#th-cantidad").text("Cantidad");
+                    $("#th-precio").show().text("Precio Unitario");
+                    $("#th-subtotal").text("Sub Total");
+                    // Mostrar campos Cantidad y Disponible
+                    $("#txtcantidadreal").parent().show();
+                    $("#txtcantidad").parent().show();
+                } else {
+                    $("#th-nombre").text("Servicio");
+                    $("#th-cantidad").text("Detalle");
+                    $("#th-precio").hide();
+                    $("#th-subtotal").text("Total");
+                    // Ocultar campos Cantidad y Disponible
+                    $("#txtcantidadreal").parent().hide();
+                    $("#txtcantidad").parent().hide();
+                }
+
+                // Opcional: resetear combo y precio
+                $("#cboproducto").val($("#cboproducto option:first").val());
+                $("#cboproducto").trigger("change");
+            });
+
+
+            function actualizarEncabezado(tipo) {
+                if (tipo === "1") {
+                    // Producto
+                    $("#th-nombre").text("Producto");
+                    $("#th-cantidad").text("Cantidad");
+                    $("#th-precio").show().text("Precio Unitario");
+                    $("#th-subtotal").text("Sub Total");
+                } else {
+                    // Servicio
+                    $("#th-nombre").text("Servicio");
+                    $("#th-cantidad").text("Detalle");
+                    $("#th-precio").hide();      // Oculta Precio Unitario
+                    $("#th-subtotal").text("Total");
+                }
+            }
+
+
+        });
+
+
+
+
+
+
+        $("#cboproducto").on("change", function (e) {
+            var precio = $("#cboproducto option:selected").data("precio");
+            var disponible = $("#cboproducto option:selected").data("cantidad");
+
+            $("#txtprecio").val(parseFloat(precio).toFixed(2));
+            $("#txtcantidadreal").val(parseFloat(disponible));
+            $("#txtcantidad").val(1);
+        })
+
+
+        $("#btnagregarproducto").on("click", function (e) {
+            var tipo = $("#cbotipo").val(); // 1 = Producto, 0 = Servicio
+
+            // Datos seleccionados
+            var nombre = $("#cboproducto option:selected").text();
+            var precio = parseFloat($("#cboproducto option:selected").data("precio")).toFixed(2);
+
+            if (tipo === "1") {
+                // Lógica de Producto
+                var disponible = $("#txtcantidadreal").val();
+                var cantidad = $("#txtcantidad").val();
+                var disponibleEntero = parseInt(disponible, 10);
+                var cantidadEntera = parseInt(cantidad, 10);
+
+                if (cantidadEntera <= disponibleEntero) {
+                    var existe = false;
+                    $('#tbventa > tbody > tr').each(function () {
+                        if ($("#cboproducto").val() == $(this).data("idproducto")) {
+                            existe = true;
+                            return false;
+                        }
+                    });
+
+                    if (!existe) {
+                        $("#tbventa").append(
+                            $("<tr>").append(
+                                $("<td>").append(
+                                    $("<button>").addClass("btn btn-outline-danger btn-sm eliminar-producto")
+                                        .attr({ type: "button" })
+                                        .append($("<i>").addClass("fas fa-trash"))
+                                ).attr({ align: "center" }),
+                                $("<td>").text(nombre),
+                                $("<td>").text(cantidadEntera),
+                                $("<td>").text(precio),
+                                $("<td>").text((cantidadEntera * precio).toFixed(2))
+                            ).data("idproducto", $("#cboproducto").val())
+                             .data("total", (cantidadEntera * precio).toFixed(2))
+                        );
+                        calcularTotalPagar();
+                    }
+                } else {
+                    swal("Cancelado", "Disponibilidad Insuficiente", "warning");
+                }
+
+            } else {
+                // Lógica de Servicio
+                var detalleServicio = $("#cboproducto option:selected").data("detalle");
+
+
+                var existe = false;
+                $('#tbventa > tbody > tr').each(function () {
+                    if ($("#cboproducto").val() == $(this).data("idservicio")) {
+                        existe = true;
+                        return false;
+                    }
+                });
+
+                if (!existe) {
+                    $("#tbventa").append(
+                        $("<tr>").append(
+                            $("<td>").append(
+                                $("<button>").addClass("btn btn-outline-danger btn-sm eliminar-producto")
+                                    .attr({ type: "button" })
+                                    .append($("<i>").addClass("fas fa-trash"))
+                            ).attr({ align: "center" }),
+                            $("<td>").text(nombre),
+                            $("<td>").text(detalleServicio),
+                            $("<td>").text(precio) // Total
+                        ).data("idservicio", $("#cboproducto").val())
+                         .data("total", precio) // <--- AQUI el precio ES el total
+                    );
+                    calcularTotalPagar();
+                }
+            }
+        });
+
+
+
+
+
+
+        $(document).on("click",".eliminar-producto", function (e) {
+            $(this).parents("tr").remove();
+            calcularTotalPagar()
+        })
+        
+        function calcularTotalPagar() {
+            var total = 0;
+            $('#tbventa > tbody > tr').each(function () {
+                total += parseFloat($(this).data("total")) || 0;
+            });
+            $("#lbltotalpagar").text(total.toFixed(2));
+        }
+
+
+
+        $("#btnfinalizarventa").on("click", function (e) {
+
+            var tipo = parseInt($("#cbotipo").val()); // 1 = Producto, 0 = Servicio
+            var detalleventa = [];
+
+            $('#tbventa > tbody > tr').each(function () {
+
+                if (tipo === 1) {
+                    // PRODUCTO
+                    detalleventa.push({
+                        oProducto: { IdProducto: $(this).data("idproducto") },
+                        Cantidad: parseInt($(this).find("td:eq(2)").text()),
+                        SubTotal: parseFloat($(this).data("total"))
+                    });
+                } else {
+                    // SERVICIO
+                    detalleventa.push({
+                        oServicio: { IdServicio: $(this).data("idservicio") },
+                        SubTotal: parseFloat($(this).data("total"))
+                    });
+                }
+            });
+
+            var request = {
+                oRecepcion: { IdRecepcion: $("#txtidrecepcion").val(), IdUsuario: idUsuario },
+                Total: parseFloat($("#lbltotalpagar").text()),
+                Estado: $("#cboestadoventa option:selected").val(),
+                oDetalleVenta: detalleventa,
+                Tipo: tipo
+            };
+
+            //var detalleVentaTexto = JSON.stringify(request.oDetalleVenta, null, 2);
+
+            // Muestra el Tipo y la cadena de detalleVenta en un solo alert
+            //alert("Tipo: " + request.Tipo + " " + request.oRecepcion.IdRecepcion + "  " + request.oRecepcion.IdUsuario + "\n\nDetalle de Venta:\n" + detalleVentaTexto);
+
+
+            jQuery.ajax({
+                url: '@Url.Action("RegistrarVenta", "Tienda")',
+                type: "POST",
+                data: JSON.stringify(request),
+                dataType: "json",
+                contentType: "application/json; charset=utf-8",
+                success: function (data) {
+                    if (data.resultado) {
+                        $("#tbventa tbody tr").remove();
+                        $("#lbltotalpagar").text("0");
+                        $("#cboestadoventa").val($("#cboestadoventa option:first").val());
+                        $("#cboproducto").val($("#cboproducto option:first").val());
+                        $("#cboproducto").trigger("change");
+                        swal("Listo", "La venta fue registrada", "success");
+                    } else {
+                        swal("Lo sentimos", "No se pudo completar la venta", "warning");
+                    }
+                },
+                error: function (error) {
+                    console.log(error);
+                }
+            });
+        });
+
+        
+
+    </script>
+
+}

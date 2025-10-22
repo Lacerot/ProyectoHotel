@@ -1,0 +1,37 @@
+﻿/* estilos.css */
+.modal-body {
+    background-color: rgb(0, 34, 68);
+    color: white;
+    padding: 2rem;
+    box-shadow: 0 4px 8px rgba(0, 0, 0, 0.2);
+}
+
+.modal-content {
+    color: white !important;
+}
+
+.form-control {
+    color: black;
+    /* font-size: 1.2rem; */
+}
+
+.table-responsive {
+    color: black;
+}
+
+.table-bordered {
+    color: black;
+}
+
+/*<style >
+#tablaModal td,
+#tablaModal th {
+    color: white; 
+}
+
+#tabla_wrapper .dataTables_filter label {
+    color: darkblue; 
+    font-weight: bold;
+}
+
+</style >*/

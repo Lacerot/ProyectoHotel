@@ -1,0 +1,1012 @@
+﻿@model ProyectoHotel.Models.Habitacion
+@{
+    ViewBag.Title = "RecepcionRegistro";
+    Layout = "~/Views/Shared/_Layout.cshtml";
+
+    ProyectoHotel.Models.Usuario objeto = ((ProyectoHotel.Models.Usuario)Session["Usuario"]);
+}
+
+
+<link rel="stylesheet" href="~/css/Colores.css" />
+
+
+<style>
+    /* Estilos para el cuerpo del modal */
+    .modal-body {
+        background-color: rgb(0, 34, 68);
+        color: white;
+        padding: 2rem;
+        box-shadow: 0 4px 8px rgba(0, 0, 0, 0.2);
+    }
+
+    /* Estilos para controles de formulario */
+    .form-control {
+        color: black;
+    }
+
+    /* Estilos para tablas */
+    .table-responsive, .table-bordered {
+        color: black;
+    }
+
+    /* Estilos para el botón de cierre del modal */
+    .btn-close {
+        filter: invert(1) grayscale(100%) brightness(200%);
+        transition: transform 0.2s ease-in-out;
+    }
+
+        .btn-close:hover {
+            transform: scale(1.2);
+            opacity: 1;
+        }
+
+    /* Estilos Específicos para #tablaPenalidad */
+    #tablalector td,
+    #tablalector th {
+        color: white;
+    }
+
+    #tablalector_wrapper,
+    #tablalector_wrapper label,
+    #tablalector_wrapper .dataTables_info,
+    #tablalector_wrapper .dataTables_length,
+    #tablalector_wrapper .dataTables_filter,
+    #tablalector_wrapper .dataTables_paginate {
+        color: white !important;
+    }
+
+    #tablalector_wrapper .dataTables_filter input {
+        color: white !important;
+        background-color: #333 !important;
+        border: 1px solid #666 !important;
+        border-radius: 5px;
+        padding: 4px;
+    }
+
+    #tablalector_wrapper .dataTables_length select {
+        color: white !important;
+        background-color: #333 !important;
+        border: 1px solid #666 !important;
+        border-radius: 5px;
+    }
+
+
+    input[type=number]::-webkit-outer-spin-button,
+    input[type=number]::-webkit-inner-spin-button {
+        -webkit-appearance: none;
+        margin: 0;
+    }
+
+    /* Quitar los spinners en Firefox */
+    input[type=number] {
+        -moz-appearance: textfield;
+    }
+
+</style>
+
+
+<input type="hidden" value=0 id="txtReserva" />
+
+<div class="card border-primary">
+
+    <div class="card-body">
+        <input type="hidden" value="@Html.DisplayTextFor(model => model.IdHabitacion)" id="txtidhabitacion" />
+        <h5 class="card-title font-weight-bold text-primary">Detalles de la Habitación</h5>
+        <div class="row">
+            <div class="col-6">
+                <div class="row">
+                    <label for="staticEmail" class="col-4 col-form-label font-weight-bold">Habitacion:</label>
+                    <div class="col-sm-8">
+                        <label class="col-form-label">@Html.DisplayTextFor(model => model.Numero)</label>
+
+                    </div>
+                </div>
+                <div class="row">
+                    <label for="staticEmail" class="col-4 col-form-label font-weight-bold">Detalles:</label>
+                    <div class="col-sm-8">
+                        <label class="col-form-label">@Html.DisplayTextFor(model => model.Detalle)</label>
+                    </div>
+                </div>
+            </div>
+            <div class="col-6">
+                <div class="row">
+                    <label for="staticEmail" class="col-4 col-form-label font-weight-bold">Categoria:</label>
+                    <div class="col-sm-8">
+                        <label class="col-form-label">@Html.DisplayTextFor(model => model.oCategoria.Descripcion)</label>
+                    </div>
+                </div>
+                <div class="row">
+                    <label for="staticEmail" class="col-4 col-form-label font-weight-bold">Piso:</label>
+                    <div class="col-sm-8">
+                        <label class="col-form-label">@Html.DisplayTextFor(model => model.oPiso.Descripcion)</label>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="card mt-2 border-primary">
+    <div class="card-body">
+        <div class="row">
+            <div class="col-6">
+                <h5 class="card-title font-weight-bold text-primary">Detalle Cliente</h5>
+                <input type="hidden" id="txtidcliente" value="0" />
+                <div class="input-group">
+                    <input type="text" class="form-control" id="txtdocumento">
+                    <div class="input-group-append">
+                        <button class="btn btn-success" id="btnbuscar" type="button">Buscar</button>
+                        <button id="btnEjecutarPython" class="btn btn-danger" onclick="ejecutarPython()">Escanear</button>
+
+                        <!-- Botones de navegación -->
+                        @*<button class="btn btn-primary ml-2" id="btnAnteriorPersona" title="Ver persona anterior" style="display:none;">
+                            <i class="fas fa-arrow-left"></i>
+                        </button>
+                        <button class="btn btn-primary ml-2" id="btnSiguientePersona" title="Agregar o ver siguiente persona">
+                            <i class="fas fa-arrow-right"></i>
+                        </button>*@
+                    </div>
+                </div>
+
+
+
+
+
+                <div class="form-row">
+                    <div class="form-group col-md-6 mb-2">
+                        <label for="exampleFormControlSelect1">Tipo Documento:</label>
+                        <select class="form-control" id="cbotipodocumento">
+                            <option value="CEDULA">CEDULA</option>
+                            <option value="PASAPORTE">PASAPORTE</option>
+                            <option value="DNI EXTRANJERO">DNI EXTRANJERO</option>
+                        </select>
+                    </div>
+                    <div class="form-group col-md-6 mb-2">
+                        <label for="exampleFormControlInput1">Nacionalidad:</label>
+                        <select class="form-control" id="txtnacionalidad" style="width:100%">
+                            <option></option> <!-- placeholder -->
+                            <option value="Boliviana">Boliviana</option>
+                            <option value="Argentina">Argentina</option>
+                            <option value="Peruana">Peruana</option>
+                            <option value="Chilena">Chilena</option>
+                            <option value="Colombiana">Colombiana</option>
+                            <option value="Ecuatoriana">Ecuatoriana</option>
+                            <option value="Paraguaya">Paraguaya</option>
+                            <option value="Uruguaya">Uruguaya</option>
+                            <option value="Venezolana">Venezolana</option>
+                            <option value="Otra">Otra</option>
+                            <!-- puedes agregar todas las nacionalidades necesarias -->
+                        </select>
+
+
+                    </div>
+                </div>
+
+
+                <div class="form-row">
+                    <div class="form-group col-md-6 mb-2">
+                        <label for="exampleFormControlInput1">Nombres:</label>
+                        <input type="text" class="form-control" id="txtnombres">
+                    </div>
+                    <div class="form-group col-md-6 mb-2">
+                        <label for="exampleFormControlInput1">Apellidos:</label>
+                        <input type="text" class="form-control" id="txtapellidos">
+                    </div>
+                </div>
+
+                @*Contenedor de la camara*@
+                <div id="camera-container" style="text-align:center; margin-top:20px;"></div>
+
+
+                <div class="form-row">
+                    <div class="form-group col-md-6 mb-2">
+                        <label for="exampleFormControlInput1">Fecha de Nacimiento</label>
+                        <div class="row">
+                            <div class="col-md-4">
+                                <input type="number" min="1" max="31" class="form-control" id="txtfechanacimiento1" placeholder="Día">
+                            </div>
+                            <div class="col-md-4">
+                                <input type="number" min="1" max="12" class="form-control" id="txtfechanacimiento2" placeholder="Mes">
+                            </div>
+                            <div class="col-md-4">
+                                <input type="number" min="1900" max="2100" class="form-control" id="txtfechanacimiento3" placeholder="Año">
+                            </div>
+                        </div>
+
+                    </div>
+                    <div class="form-group col-md-6 mb-2">
+                        <label for="txtestadocivil">Estado Civil:</label>
+                        <select class="form-control" id="txtestadocivil">
+                            <option value="Soltero">Soltero</option>
+                            <option value="Casado">Casado</option>
+                            <option value="Divorciado">Divorciado</option>
+                            <option value="Viudo">Viudo</option>
+                            <option value="Union Libre">Unión Libre</option>
+                        </select>
+                    </div>
+
+                </div>
+
+
+
+                <div class="form-row">
+                    <div class="form-group col-md-6 mb-2">
+                        <label for="exampleFormControlInput1">Procedencia:</label>
+                        <input type="email" class="form-control" id="txtprocedencia">
+                    </div>
+                    <div class="form-group col-md-6 mb-2">
+                        <label for="exampleFormControlInput1">Extension:</label>
+                        <input type="email" class="form-control" id="txtextension">
+                    </div>
+                </div>
+
+
+
+
+            </div>
+            <div class="col-6">
+                <div class="row align-items-center mb-3">
+                    <!-- Fila para alinear título y botones -->
+                    <div class="col-auto">
+                        <!-- Columna para el título (queda a la izquierda) -->
+                        <h5 class="card-title font-weight-bold text-primary mb-0">Detalle de Ingreso</h5> <!-- mb-0 para quitar margen inferior -->
+                    </div>
+                    @*<div class="col-auto ml-auto">
+                            <!-- Columna para el grupo de botones, ml-auto lo empuja a la derecha -->
+                            <div class="btn-group" role="group" aria-label="Grupo de botones de registro/reserva">
+                                <!-- Botón "registrar" -->
+                                <button type="button" class="btn btn-light card-title" id="btnRegistr">
+                                    Registrar
+                                </button>
+                                <!-- Botón "reservar" -->
+                                <button type="button" class="btn btn-light card-title" id="btnReservar">
+                                    Reservar
+                                </button>
+                            </div>
+                        </div>*@
+                </div>
+
+
+                <div class="form-row">
+                    <div class="col-md-4 mb-2">
+                        <label for="inputEmail4">Fecha Entrada:</label>
+                        <input type="text" class="form-control" id="txtfechaentrada" disabled="disabled">
+                    </div>
+                    <div class="col-md-4 mb-2">
+                        <label for="inputPassword4">Fecha Salida:</label>
+                        <input type="text" class="form-control" id="txtfechasalida">
+                    </div>
+                    <div class="col-md-4 mb-2">
+                        <label for="txthora">Hora Entrada:</label>
+                        <input type="time" id="txthora" name="horaEntrada" class="form-control">
+                    </div>
+                </div>
+
+
+
+                <div class="form-row">
+                    <div class="col-md-4">
+                        <label for="selectPersonas">N. Personas:</label>
+                        <select class="form-control" id="txtpersonas">
+                            <option value="1">1</option>
+                            <option value="2">2</option>
+                            <option value="3">3</option>
+                            <option value="4">4</option>
+                            <option value="5">5</option>
+                            <option value="6">6</option>
+                            <option value="7">7</option>
+                        </select>
+                    </div>
+
+
+                    <div class="col-md-4">
+                        <label for="inputEmail4">Precio:</label>
+                        <input type="text" class="form-control" id="txtprecio" disabled="disabled" value="@Html.DisplayTextFor(model => model.Precio)">
+                        <input type="hidden" class="form-control" id="txtpreciobase" disabled="disabled" value="@Html.DisplayTextFor(model => model.Precio)">
+                    </div>
+                    <div class="col-md-4">
+                        <label for="inputPassword4">Adelanto:</label>
+                        <input type="text" class="form-control" id="txtadelanto" value="0">
+                    </div>
+                </div>
+
+
+
+                <div class="form-group">
+                    <label for="exampleFormControlTextarea1">Observación:</label>
+                    <textarea class="form-control" id="txtobservacion" rows="3"></textarea>
+                </div>
+
+                <div class="form-row justify-content-end">
+                    <button type="button" class="btn btn-danger w-25 mx-2" id="btncancelar">Cancelar</button>
+                    <button type="button" class="btn btn-primary w-25 mx-2" id="btnregistrar">Registrar</button>
+                </div>
+
+
+            </div>
+        </div>
+    </div>
+
+    <div id="clientemodal" class="modal fade" tabindex="-1" role="dialog" aria-labelledby="myLargeModalLabel" aria-hidden="true">
+        <div class="modal-dialog modal-lg">
+            <div class="modal-content">
+                <div class="modal-header bg-primary text-white">
+                    <h5 class="modal-title">Lista de Clientes</h5>
+                    <button type="button" class="close" data-dismiss="modal" aria-label="Close">
+                        <span aria-hidden="true">&times;</span>
+                    </button>
+                </div>
+                <div class="modal-body">
+                    <div class="row">
+                        <div class="col-sm-12">
+                            <div class="table-responsive">
+                                <table class="table table-bordered" id="tablalector" style="width:100%" cellspacing="0">
+                                    <thead>
+                                        <tr>
+                                            <th></th>
+                                            <th>Documento</th>
+                                            <th>Nombre</th>
+                                            <th>Apellido</th>
+                                            <th>Nacionalidad</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody></tbody>
+                                </table>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    @section scripts{
+        <script>
+
+        var idUsuario = @Session["IdUsuario"];  // el id del usuario que logeo
+        var IdCliente = 0;
+
+        $("#txtdocumento").on("keypress", function (e) {
+            if (e.which === 13) {
+
+                var doc = $("#txtdocumento").val().trim(); //  Elimina espacios al inicio y final
+
+                if (doc !== "") {                          //  Solo si NO está vacío
+                    cargarDatosCliente(doc);
+                }
+            }
+        });
+
+
+
+            // FUNCION DE VARIAS PERSONAS
+
+            //let personas = [];      // Arreglo de personas
+            //let indiceActual = 0;   // Índice de la persona actual (0 = primera)
+
+            //function obtenerDatosFormulario() {
+            //    return {
+            //        idcliente: $("#txtidcliente").val(),
+            //        documento: $("#txtdocumento").val(),
+            //        tipoDocumento: $("#cbotipodocumento").val(),
+            //        nacionalidad: $("#txtnacionalidad").val(),
+            //        nombres: $("#txtnombres").val(),
+            //        apellidos: $("#txtapellidos").val(),
+            //        fechaNacimiento: `${$("#txtfechanacimiento1").val()}/${$("#txtfechanacimiento2").val()}/${$("#txtfechanacimiento3").val()}`,
+            //        estadoCivil: $("#txtestadocivil").val(),
+            //        procedencia: $("#txtprocedencia").val(),
+            //        extension: $("#txtextension").val()
+            //    };
+            //}
+
+            //function cargarDatosFormulario(persona) {
+            //    $("#txtidcliente").val(persona.idcliente);
+            //    $("#txtdocumento").val(persona.documento);
+            //    $("#cbotipodocumento").val(persona.tipoDocumento);
+            //    $("#txtnacionalidad").val(persona.nacionalidad).trigger('change');
+            //    $("#txtnombres").val(persona.nombres);
+            //    $("#txtapellidos").val(persona.apellidos);
+
+            //    // Separar la fecha en día/mes/año si existe
+            //    let partesFecha = persona.fechaNacimiento.split('/');
+            //    $("#txtfechanacimiento1").val(partesFecha[0] || "");
+            //    $("#txtfechanacimiento2").val(partesFecha[1] || "");
+            //    $("#txtfechanacimiento3").val(partesFecha[2] || "");
+
+            //    $("#txtestadocivil").val(persona.estadoCivil);
+            //    $("#txtprocedencia").val(persona.procedencia);
+            //    $("#txtextension").val(persona.extension);
+            //}
+
+            ////  Mostrar u ocultar flechas según posición
+            //function actualizarFlechas() {
+            //    if (personas.length <= 1) {
+            //        $("#btnAnteriorPersona").hide();
+            //    } else if (indiceActual === 0) {
+            //        $("#btnAnteriorPersona").hide();
+            //    } else {
+            //        $("#btnAnteriorPersona").show();
+            //    }
+            //}
+
+
+            //$("#btnSiguientePersona").on("click", function () {
+            //    // Obtener datos actuales del formulario
+            //    let personaActual = obtenerDatosFormulario();
+
+            //    // --- VALIDACIÓN DE CAMPOS OBLIGATORIOS ---
+            //    if (
+            //        personaActual.documento.trim() === "" ||
+            //        personaActual.nombres.trim() === "" ||
+            //        personaActual.apellidos.trim() === "" ||
+            //        personaActual.nacionalidad.trim() === "" ||
+            //        personaActual.tipoDocumento.trim() === "" ||
+            //        personaActual.estadoCivil.trim() === "" ||
+            //        personaActual.procedencia.trim() === "" ||
+            //        personaActual.extension.trim() === ""
+            //    ) {
+            //        swal("Atención", "Por favor, completa todos los campos antes de continuar.", "warning");
+            //        return;
+            //    }
+
+            //    // --- VALIDACIÓN DE FECHA DE NACIMIENTO ---
+            //    const partesFecha = personaActual.fechaNacimiento.split("/");
+            //    if (partesFecha.length !== 3 || partesFecha.some(p => p.trim() === "")) {
+            //        swal("Atención", "Completa correctamente la fecha de nacimiento (día, mes y año).", "warning");
+            //        return;
+            //    }
+
+            //    const dia = parseInt(partesFecha[0]);
+            //    const mes = parseInt(partesFecha[1]);
+            //    const anio = parseInt(partesFecha[2]);
+
+            //    // Crear objeto fecha y verificar validez
+            //    const fecha = new Date(anio, mes - 1, dia);
+            //    if (
+            //        fecha.getFullYear() !== anio ||
+            //        fecha.getMonth() + 1 !== mes ||
+            //        fecha.getDate() !== dia
+            //    ) {
+            //        swal("Atención", "La fecha de nacimiento no es válida.", "warning");
+            //        return;
+            //    }
+
+            //    // --- SI TODO ESTÁ CORRECTO ---
+            //    personas[indiceActual] = personaActual;
+
+            //    // Si estamos al final del arreglo, agregamos un nuevo espacio
+            //    if (indiceActual === personas.length - 1) {
+            //        personas.push({
+            //            idcliente: "0",
+            //            documento: "",
+            //            tipoDocumento: "CEDULA",
+            //            nacionalidad: "",
+            //            nombres: "",
+            //            apellidos: "",
+            //            fechaNacimiento: "",
+            //            estadoCivil: "Soltero",
+            //            procedencia: "",
+            //            extension: ""
+            //        });
+            //        indiceActual++;
+            //    } else {
+            //        indiceActual++;
+            //    }
+
+            //    // Cargar los datos del nuevo registro
+            //    cargarDatosFormulario(personas[indiceActual]);
+            //    actualizarFlechas();
+
+            //    console.log("Personas registradas:", personas);
+            //});
+
+
+
+            //$("#btnAnteriorPersona").on("click", function () {
+            //    if (indiceActual > 0) {
+            //        // Guardar cambios antes de retroceder
+            //        personas[indiceActual] = obtenerDatosFormulario();
+            //        indiceActual--;
+            //        cargarDatosFormulario(personas[indiceActual]);
+            //        actualizarFlechas();
+            //    }
+            //});
+
+        // FIN FUNCION DE VARIAS PERSONAS
+
+
+        
+
+        function cargarDatosCliente(docum) {
+
+
+
+            $.ajax({
+               url: '@Url.Action("BuscarCliente", "Inicio")',
+               type: "GET",
+                data: { Documento: docum },
+               dataType: "json",
+                contentType: "application/json; charset=utf-8",
+                success: function (data) {
+
+                    IdCliente = data.cliente.IdPersona;
+                //    alert(IdCliente);
+
+                
+                $("#txtnacionalidad").val(data.cliente.Nacionalidad)
+                $("#txtnombres").val(data.cliente.Nombre)
+                $("#txtapellidos").val(data.cliente.Apellido)
+
+
+
+                    let fechaRaw = data.cliente.FechaNacimiento;
+
+                    if (fechaRaw) {   // Solo si tiene valor
+
+                        $("#cbotipodocumento").val(data.cliente.TipoDocumento)
+
+                        let timestamp = parseInt(fechaRaw.replace(/\/Date\((\-?\d+)\)\//, '$1'));
+                        let fecha = new Date(timestamp);
+
+                        let dia = ("0" + fecha.getUTCDate()).slice(-2);
+                        let mes = ("0" + (fecha.getMonth() + 1)).slice(-2);
+                        let anio = fecha.getFullYear();
+
+                        $("#txtfechanacimiento1").val(dia);
+                        $("#txtfechanacimiento2").val(mes);
+                        $("#txtfechanacimiento3").val(anio);
+                    } else {
+                        // Si no hay fecha, limpiamos los inputs
+                        $("#txtfechanacimiento1").val("");
+                        $("#txtfechanacimiento2").val("");
+                        $("#txtfechanacimiento3").val("");
+                    }
+
+
+
+
+                $("#txtestadocivil").val(data.cliente.EstadoCivil)
+                $("#txtprocedencia").val(data.cliente.Procedencia)
+                $("#txtextension").val(data.cliente.Extension)
+                },
+                error: function (error) {
+                alert("mal");
+                }
+            });
+        }
+
+
+
+
+
+        var tabla
+        $(document).ready(function () {
+
+
+
+            const btnRegistr = $("#btnRegistr");
+            const btnReservar = $("#btnReservar");
+            const txtReserva = $("#txtReserva");
+            const txtFechaEntrada = $("#txtfechaentrada");
+            const txtFechaSalida = $("#txtfechasalida");
+
+            // Función para aplicar los colores y el valor del input según el estado
+            function updateButtonState(isReservarSelected) {
+                if (isReservarSelected) {
+                    // Estado "reservar" seleccionado (rojo)
+                    btnRegistr.removeClass("btn-primary").addClass("btn-light");
+                    btnReservar.removeClass("btn-light").addClass("btn-danger");
+                    txtReserva.val("1");
+                    txtFechaEntrada.prop("disabled", false); // Habilitar txtfechaentrada
+                } else {
+                    // Estado "registrar" seleccionado (azul)
+                    btnRegistr.removeClass("btn-light").addClass("btn-primary");
+                    btnReservar.removeClass("btn-danger").addClass("btn-light");
+                    txtReserva.val("0");
+
+                    restablecerFecha();
+
+                    txtFechaEntrada.prop("disabled", true); // Deshabilitar txtfechaentrada
+                }
+                console.log("txtReserva actual:", txtReserva.val()); // Para depuración
+            }
+
+            const initialReservaValue = parseInt(txtReserva.val());
+            if (initialReservaValue === 1) {
+                updateButtonState(true); // Si es 1, inicia con "reservar" rojo
+            } else {
+                updateButtonState(false); // Si es 0 o cualquier otro valor, inicia con "registrar" azul
+            }
+
+            btnRegistr.on("click", function () {
+                updateButtonState(false); // Establece el estado a "registrar"
+                //alert("Has hecho clic en 'registrar' (azul). txtReserva = " + txtReserva.val());
+                // Aquí puedes añadir la lógica específica para la acción de registrar
+            });
+
+            // Manejador de clic para el botón "reservar"
+            btnReservar.on("click", function () {
+                updateButtonState(true); // Establece el estado a "reservar"
+                //alert("Has hecho clic en 'reservar' (rojo). txtReserva = " + txtReserva.val());
+                // Aquí puedes añadir la lógica específica para la acción de reservar
+            });
+
+
+
+            tabla = $('#tablalector').DataTable({
+                responsive: true,
+                "ajax": {
+                    "url": '@Url.Action("ListarPersona", "Inicio")',
+                    "type": "GET",
+                    "datatype": "json",
+                    "dataSrc": function (json) {
+
+                        return json.data.filter(function (item) {
+                            return item.oTipoPersona.IdTipoPersona == 3;
+                        });
+                    }
+                },
+                "columns": [
+                    {
+                        "data": "IdPersona", "render": function (data, type, row, meta) {
+                            return $("<button>").addClass("btn btn-primary btn-select-cliente btn-sm").append(
+                                $("<i>").addClass("fas fa-check")
+                            ).attr({ "data-informacion": JSON.stringify(row) })[0].outerHTML
+
+                        },
+                        "orderable": false,
+                        "searchable": false,
+                        "width": "90px"
+                    },
+                    { "data": "Documento" },
+                    { "data": "Nombre" },
+                    { "data": "Apellido" },
+                    { "data": "Nacionalidad" }
+                ],
+                "language": {
+                    "url": "https://cdn.datatables.net/plug-ins/1.13.6/i18n/es-ES.json"
+                }
+            });
+
+
+            $("#btncancelar").on("click", function () {
+                window.location.href = "@Url.Action("Recepcion", "Gestion")";
+            });
+
+            //restablecerFecha();
+
+            txtFechaEntrada.datepicker({
+                dateFormat: "dd/mm/yy",
+                minDate: 0, // No permite seleccionar días anteriores al día actual
+
+                onSelect: function (selectedDate) {
+                    // Cuando se selecciona una fecha en Fecha Entrada
+                    var date = $(this).datepicker('getDate');
+                    date.setDate(date.getDate() + 1); // Suma un día para la fecha de salida
+
+                    $("#txtfechasalida").datepicker('option', 'minDate', date); // Establece el minDate para Fecha Salida
+                    $("#txtfechasalida").datepicker('setDate', date); // Establece la fecha de salida automáticamente
+
+                    $("#txtprecio").val($("#txtpreciobase").val()); // restablece el costo cada vez que seleciono una fecha nueva
+
+                }
+
+            });
+            // Establecer la fecha actual por defecto al inicializar el datepicker
+            txtFechaEntrada.datepicker('setDate', new Date());
+
+            // Restablecer el conteo de la fecha de entrada
+            function restablecerFecha(dateToSet = new Date()) { // Por defecto, usa la fecha actual
+                txtFechaEntrada.datepicker('setDate', dateToSet); // Establece la fecha de entrada
+                txtFechaEntrada.datepicker('option', 'minDate', 0); // Asegura que minDate para entrada sea el día actual
+
+                // *** CAMBIO AQUÍ: Actualizar txtFechaSalida directamente ***
+                var fechaEntrada = txtFechaEntrada.datepicker('getDate');
+                if (fechaEntrada) {
+                    var fechaSalidaCalculada = new Date(fechaEntrada);
+                    fechaSalidaCalculada.setDate(fechaSalidaCalculada.getDate() + 1); // Suma un día
+                    txtFechaSalida.datepicker('option', 'minDate', fechaSalidaCalculada); // Establece minDate para salida
+                    txtFechaSalida.datepicker('setDate', fechaSalidaCalculada); // Establece la fecha de salida
+
+                }
+                // Eliminado txtFechaEntrada.trigger('change'); porque ya no es necesario
+
+            }
+
+
+
+            var fechaActual = new Date();
+            //alert(fechaActual);
+            var fechaSalida = new Date(fechaActual);
+            fechaSalida.setDate(fechaSalida.getDate() + 1);
+
+
+            $("#txtfechasalida").datepicker({
+                'minDate': fechaSalida,
+                onSelect: function (dateText, inst) {
+
+                    var dateParts1 = dateText.split("/");
+                    // meses empieza desde 0, por eso restamos dataParts[1] - 1
+                    var fechafin = new Date(dateParts1[2], dateParts1[1] - 1, dateParts1[0]);
+
+                    var dateParts2 = $("#txtfechaentrada").val().split("/");
+                    // meses empieza desde 0, por eso restamos dataParts[1] - 1
+                    var fechaInicio = new Date(dateParts2[2], dateParts2[1] - 1, dateParts2[0]);
+
+                    var diaEnMils = 1000 * 60 * 60 * 24;
+                    var dias = (fechafin.getTime() - fechaInicio.getTime()) / diaEnMils;
+
+                    var preciofinal = parseFloat($("#txtpreciobase").val()) * (dias )   // el precio de los dias de estadia
+
+                    $("#txtprecio").val(preciofinal);
+                }
+            }).datepicker('setDate', new Date());
+
+        });
+
+
+        $("#btnbuscar").on("click", function () {
+            tabla.ajax.reload();
+            $("#clientemodal").modal("show")
+        })
+
+        $(document).on('click', '.btn-select-cliente', function (event) {
+            var json = $(this).data("informacion")
+
+
+            cargarDatosCliente(json.Documento);
+            $("#txtdocumento").val(json.Documento);
+
+            $("#clientemodal").modal("hide")
+        });
+
+
+        $("#btnregistrar").on("click", function () {
+
+            var request = {
+                objeto: {
+                    oCliente: {
+
+
+                        IdPersona: IdCliente, TipoDocumento: $("#cbotipodocumento").val(), Documento: $("#txtdocumento").val(),
+                        Nombre: $("#txtnombres").val(), Apellido: $("#txtapellidos").val(),
+
+
+                        FechaNacimiento: $("#txtfechanacimiento1").val() + "/" +
+                            $("#txtfechanacimiento2").val() + "/" +
+                            $("#txtfechanacimiento3").val(),
+
+
+                        EstadoCivil: $("#txtestadocivil").val(), Procedencia: $("#txtprocedencia").val(),
+                        Extension: $("#txtextension").val(), Nacionalidad: $("#txtnacionalidad").val()
+                    },
+                    oHabitacion: { IdHabitacion: $("#txtidhabitacion").val() },
+                    FechaSalidaTexto: $("#txtfechasalida").val(),
+                    PrecioInicial: $("#txtprecio").val(),
+                    AdelantoTexto: $("#txtadelanto").val(),
+                    PrecioRestanteTexto: parseFloat($("#txtprecio").val()) - ($("#txtadelanto").val() == "" ? 0 : parseFloat($("#txtadelanto").val())),
+                    Observacion: $("#txtobservacion").val(),
+
+                    HoraEntrada: $("#txthora").val(),
+                    Personas: $("#txtpersonas").val(),
+
+                    IdUser: idUsuario   //esta enviando el id del usuario que registro
+                }
+            }
+
+            jQuery.ajax({
+                url: '@Url.Action("RegistrarRecepcion", "Gestion")',
+                type: "POST",
+                data: JSON.stringify(request),
+                dataType: "json",
+                contentType: "application/json; charset=utf-8",
+                success: function (data) {
+
+                    if (data.resultado) {
+                        swal("Listo", "El registro fue correcto", "success").then((value) => {
+
+                            //enviarPersonas(); // <-- nueva función
+                                 window.location.href = "@Url.Action("Recepcion", "Gestion")"
+                            });
+                    } else {
+                        swal("Lo sentimos", "No se  pudo completar el registro", "warning");
+                    }
+                },
+                error: function (error) {
+                    console.log(error)
+                }
+            });
+            })
+
+
+
+            @*function enviarPersonas() {
+        // Construir arreglo de objetos Persona para enviar
+        let listaPersonas = personas.map((p, index) => ({
+            TipoDocumento: p.tipoDocumento,
+            Documento: p.documento,
+            Nombre: p.nombres,
+            Apellido: p.apellidos,
+            FechaNacimientoTexto: p.fechaNacimiento, // formato dd/mm/yyyy
+            EstadoCivil: p.estadoCivil,
+            Procedencia: p.procedencia,
+            Extension: p.extension,
+            Nacionalidad: p.nacionalidad
+        }));
+
+        // --- ALERT PARA VERIFICAR DATOS ---
+        let mensaje = "";
+        listaPersonas.forEach((p, i) => {
+            mensaje += `Persona ${i + 1}:\n`;
+            mensaje += `Documento: ${p.Documento}\n`;
+            mensaje += `Nombre: ${p.Nombre}\n`;
+            mensaje += `Apellido: ${p.Apellido}\n`;
+            mensaje += `Fecha Nac: ${p.FechaNacimientoTexto}\n`;
+            mensaje += `TipoDoc: ${p.TipoDocumento}\n`;
+            mensaje += `Nacionalidad: ${p.Nacionalidad}\n`;
+            mensaje += `EstadoCivil: ${p.EstadoCivil}\n`;
+            mensaje += `Procedencia: ${p.Procedencia}\n`;
+            mensaje += `Extension: ${p.Extension}\n\n`;
+        });
+        alert("Datos a enviar:\n\n" + mensaje);
+
+        // Llamada AJAX al nuevo HttpPost
+        $.ajax({
+            url: '@Url.Action("RegistrarVariasPersonas", "Inicio")', 
+            type: "POST",
+            data: JSON.stringify({ personas: listaPersonas }),
+            dataType: "json",
+            contentType: "application/json; charset=utf-8",
+            success: function(data) {
+                if(data.resultado){
+                    swal("Listo", "Todas las personas se guardaron correctamente", "success");
+                } else {
+                    swal("Atención", "Algunas personas ya existían y no se guardaron", "warning");
+                }
+            },
+            error: function(err){
+                console.log(err);
+                swal("Error", "Ocurrió un problema al guardar las personas", "error");
+            }
+        });
+    }*@
+
+
+
+
+
+            //async function ejecutarPython() {
+            //    try {
+            //        // --- Pedir acceso a la cámara ---
+            //        const stream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: "environment" } });
+
+            //        // --- Crear elemento video ---
+            //        const video = document.createElement("video");
+            //        video.srcObject = stream;
+            //        video.autoplay = true;
+            //        video.playsInline = true; // importante para móviles
+            //        video.style.width = "90%";
+            //        video.style.maxWidth = "400px";
+            //        video.style.borderRadius = "10px";
+            //        video.style.boxShadow = "0 0 10px #000";
+
+            //        // --- Agregar video al contenedor ---
+            //        const container = document.getElementById("camera-container");
+            //        container.innerHTML = ""; // limpiar por si hay otro video
+            //        container.appendChild(video);
+
+            //        alert('Presiona la tecla "S" para tomar la foto');
+
+            //        // --- Escuchar la tecla S ---
+            //        window.addEventListener("keydown", async function tomarFoto(event) {
+            //            if (event.key.toLowerCase() === "s") {
+            //                // Capturar la imagen en un canvas
+            //                const canvas = document.createElement("canvas");
+            //                canvas.width = video.videoWidth;
+            //                canvas.height = video.videoHeight;
+            //                const ctx = canvas.getContext("2d");
+            //                ctx.drawImage(video, 0, 0, canvas.width, canvas.height);
+
+            //                // Convertir a blob
+            //                canvas.toBlob(async function (blob) {
+            //                    // Detener la cámara
+            //                    stream.getTracks().forEach(track => track.stop());
+            //                    video.remove();
+
+            //                    // Enviar la imagen al servidor
+            //                    const formData = new FormData();
+            //                    formData.append("photo", blob, "captura.jpg");
+
+            //                    const response = await fetch("/Login/EjecutarPython2", {
+            //                        method: "POST",
+            //                        body: formData
+            //                    });
+
+            //                    const data = await response.json();
+
+            //                    if (data.success) {
+            //                        console.log("Resultado del OCR:", data.data);
+            //                        alert("Imagen procesada correctamente!");
+            //                        // Aquí puedes llamar tu función para llenar los inputs si quieres
+            //                    } else {
+            //                        console.error("Error del servidor:", data.message);
+            //                        alert("Error al procesar la imagen: " + data.message);
+            //                    }
+            //                }, "image/jpeg", 0.9);
+
+            //                // Quitar listener para no capturar varias veces
+            //                window.removeEventListener("keydown", tomarFoto);
+            //            }
+            //        });
+
+            //    } catch (error) {
+            //        console.error("Error al abrir la cámara:", error);
+            //        alert("No se pudo abrir la cámara: " + error.message);
+            //    }
+            //}
+
+
+
+
+            function ejecutarPython() {
+                fetch('/Login/EjecutarPython2')
+                    .then(response => response.json())
+                    .then(data => {
+                        if (data.success) {
+                            let resultados_con_confianza = JSON.parse(data.data); // parsear la cadena JSON
+                            console.log("Resultados con confianza:", resultados_con_confianza);
+
+                            let resultados = resultados_con_confianza.Datos;      // los datos extraídos
+                            let confianzas = resultados_con_confianza.Confianzas; // los niveles de confianza
+
+                            // Llenar inputs
+                            
+                            $("#cbotipodocumento").val("CEDULA");
+                            $("#txtprocedencia").val(resultados["Lugar de Nacimiento"]);
+                            $("#txtnacionalidad").val("Boliviana");
+
+                            $("#txtnombres").val(resultados.Nombres);
+                            $("#txtapellidos").val(resultados.Apellidos);
+                            $("#txtestadocivil").val(resultados["Estado Civil"]);
+
+                            let fecha = resultados["Fecha de Nacimiento"]; // "28/09/2000"
+                            let partes = fecha.split("/"); // ["28", "09", "2000"]
+
+                            $("#txtfechanacimiento1").val(partes[0]); // día
+                            $("#txtfechanacimiento2").val(partes[1]); // mes
+                            $("#txtfechanacimiento3").val(partes[2]); // año
+
+                            // Opcional: mostrar niveles de confianza en consola
+                            console.log("Niveles de confianza:", confianzas);
+
+                        } else {
+                            console.error("Hubo un error:", data.message);
+                        }
+                    })
+                    .catch(error => console.error('Error:', error));
+            }
+
+
+
+        //$(document).ready(function () {
+        //    const ahora = new Date();
+
+        //    // Formateamos a HH:MM (por ejemplo, 08:05)
+        //    const horas = ahora.getHours().toString().padStart(2, '0');
+        //    const minutos = ahora.getMinutes().toString().padStart(2, '0');
+        //    const horaActual = `${horas}:${minutos}`;
+
+        //    // Establecemos el valor por defecto en el input
+        //    $("#hora").val(horaActual);
+        //});
+
+        window.addEventListener('DOMContentLoaded', function () {
+            const now = new Date();
+            const hours = String(now.getHours()).padStart(2, '0');
+            const minutes = String(now.getMinutes()).padStart(2, '0');
+            const currentTime = `${hours}:${minutes}`;
+            document.getElementById('txthora').value = currentTime;
+        });
+
+        </script>
+    }

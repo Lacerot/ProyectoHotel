@@ -1,0 +1,447 @@
+﻿
+@{
+    ViewBag.Title = "Caja";
+    Layout = "~/Views/Shared/_Layout.cshtml";
+}
+
+<link rel="stylesheet" href="~/css/Colores.css" />
+
+<div class="card shadow-sm mt-2 mb-3">
+    <div class="card-body p-3">
+        <h6 class="card-title font-weight-bold text-primary">Exportar CAJA</h6>
+        <hr class="mt-1 mb-1" />
+
+        <div class="form-row align-items-end">
+            <div class="col-md-3">
+                <label class="form-text font-weight-bold">Hora Inicio:</label>
+                <input type="time" id="txtHoraInicio" class="form-control" />
+            </div>
+            <div class="col-md-3">
+                <label class="form-text font-weight-bold">Hora Fin: </label>
+                <input type="time" id="txtHoraFin" class="form-control" />
+            </div>
+            <div class="col-md-3">
+                <label class="form-text font-weight-bold">Fecha Inicio:</label>
+                <input type="text" id="txtFechaEntradatexto" class="form-control" />
+            </div>
+            <div class="col-md-3">
+                <label class="form-text font-weight-bold">Fecha Fin:</label>
+                <input type="text" id="txtFechaSalidatexto" class="form-control" />
+            </div>
+
+
+        </div>
+
+        <div class="form-row align-items-end">
+
+
+
+        </div>
+
+        <div class="col-md-3">
+            <label for="cbopiso" class="col-auto col-form-label"> </label>
+            <button type="submit" class="btn btn-block btn-success" onclick="generarReporte()"> Generar Reporte </button>
+        </div>
+
+
+    </div>
+</div>
+
+
+
+@*<div id="contenedorCostosAdicionales" class="card shadow-sm mt-2 mb-3">
+    <div class="card-body p-3">
+        <h6 class="card-title font-weight-bold text-primary">Costos Adicionales</h6>
+        <hr class="mt-1 mb-1" />
+        <div class="form-row">
+            <div class="col-md-3">
+                <label class="form-text font-weight-bold">Costo por Penalidad:</label>
+                <input type="number" class="form-control form-control-sm" id="txtcostopenalidad" value="0">
+            </div>
+            <div class="col-md-3">
+                <label class="form-text font-weight-bold">Observacion:</label>
+                <div class="input-group">
+                    <input type="text" class="form-control form-control-sm" id="txtcomentario">
+                </div>
+            </div>
+            <div class="col-md-3">
+                <label style="visibility: hidden;">Texto Invisible</label>
+                <button class="btn btn-primary form-control form-control-sm" type="button" id="txtGuardarPenalidad">
+                    Guardar
+                </button>
+            </div>
+            <div class="col-md-3">
+                <label for="cbopiso" class="col-auto col-form-label"> </label>
+                <button type="submit" class="btn btn-block btn-success" onclick="generarReporte()"> Generar Reporte </button>
+            </div>
+        </div>
+
+
+
+
+
+    </div>
+</div>*@
+
+
+<!-- DataTales Example -->
+<div class="card shadow mb-4 mt-2 mb-3">
+    <div class="card-header py-2 bg-primary">
+        <h6 class="m-0 font-weight-bold text-white">Lista de Ocupaciones</h6>
+    </div>
+    <div class="card-body">
+        @*<div class="row">
+                <div class="col-sm-12">
+                    <button class="btn btn-success btn-sm" type="button" onclick="generarReporte()">Generar Reporte</button>
+                </div>
+            </div>*@
+        <hr />
+        <div class="row">
+            <div class="col-sm-12">
+                <div class="table-responsive">
+                    <table class="table table-bordered" id="tabla" style="width:100%" cellspacing="0">
+                        <thead>
+                            <tr>
+                                <th>Nro Recepcion</th>
+
+                                <th>Habitacion</th>
+                                <th>Monto</th>
+
+
+                            </tr>
+                        </thead>
+                        <tfoot>
+                            <tr>
+                                <th>Nro Recepcion</th>
+
+                                <th>Habitacion</th>
+                                <th>Monto</th>
+
+                            </tr>
+                        </tfoot>
+                        <tbody></tbody>
+                    </table>
+
+                </div>
+            </div>
+        </div>
+
+    </div>
+</div>
+
+
+<div id="clientemodal" class="modal fade" tabindex="-1" role="dialog" aria-labelledby="myLargeModalLabel" aria-hidden="true">
+    <div class="modal-dialog modal-lg">
+        <div class="modal-content">
+            <div class="modal-header bg-primary text-white">
+                <h5 class="modal-title">Lista de Clientes</h5>
+                <button type="button" class="close" data-dismiss="modal" aria-label="Close">
+                    <span aria-hidden="true">&times;</span>
+                </button>
+            </div>
+            <div class="modal-body">
+                <div class="row">
+                    <div class="col-sm-12">
+                        <div class="table-responsive">
+                            <table class="table table-bordered" id="tablalector" style="width:100%" cellspacing="0">
+                                <thead>
+                                    <tr>
+                                        <th></th>
+                                        <th>Documento</th>
+                                        <th>Nombre</th>
+                                        <th>Apellido</th>
+                                        <th>Usuario</th>
+                                    </tr>
+                                </thead>
+                                <tbody></tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+
+
+
+@section scripts{
+    <script>
+
+
+        var tabladata;
+
+
+        $(document).ready(function () {
+
+            //var filtros = {
+            //    //fechaInicio: $("#txtFechaEntradatexto").val(),
+            //    //fechaFin: $("#txtFechaSalidatexto").val(),
+            //    Estado: $("#cboestado").val()
+            //    //documento: $("#txtdocumento").val()
+            //};
+
+            //alert(filtros.Estado);
+
+            tabladata = $('#tabla').DataTable({
+            responsive: true,
+            searching: false,
+            "ajax": {
+                "url": '@Url.Action("verCaja", "Reporte")',
+                "type": "GET",
+                "data": function (d) {
+                    // Enviar el valor actual del select al servidor
+
+                    d.FechaEntradaTexto = $("#txtFechaEntradatexto").val();
+                    d.FechaSalidaTexto = $("#txtFechaSalidatexto").val();
+
+                    //alert($("#cbopiso").val());
+                    //alert($("#cbocategoria").val());
+
+
+                    // Aquí podre agregar otros filtros para enviar
+                },
+                "datatype": "json",
+                "dataSrc": function (json) {
+
+                        return json.data;
+
+                }
+            },
+            "columns": [
+                { "data": "IdRecepcion" },
+
+                { "data": "oHabitacion.Numero" },
+                { "data": "Adelanto" },
+
+            ],
+                "columnDefs": [
+                    {
+                        "targets": [0], // Oculta la columna en el índice 3 (IdRecepcion)
+                        "visible": false,
+                        "searchable": false
+                    }
+            ],
+            "order": [[0, "desc"]],  //  Esta línea ordena de mayor a menor ID
+                "language": {
+                    search: "Buscar cliente:",
+                    info: "Mostrando _START_ a _END_ de _TOTAL_ Registros",
+                    lengthMenu: "Mostrar _MENU_ Registros por página",
+                    paginate: {
+                        next: "Siguiente",
+                        previous: "Anterior"
+                    },
+                "url": "//cdn.datatables.net/plug-ins/1.10.25/i18n/Spanish.json"
+            }
+                });
+
+
+
+
+            $("#cboestado").change(function () {
+                tabladata.ajax.reload(); // Esto llama al servidor con el nuevo valor de estado
+            });
+
+            $("#txtdocumento").on("input", function () {
+                tabladata.ajax.reload(); // Esto llama al servidor con el nuevo valor de estado
+            });
+
+            $("#cbohabitacion").change(function () {
+                tabladata.ajax.reload(); // Esto llama al servidor con el nuevo valor de estado
+            });
+
+
+            $("#txtFechaSalidatexto").change(function () {
+                tabladata.ajax.reload(); // Esto llama al servidor con el nuevo valor de estado
+            });
+
+
+            $("#cbopiso").change(function () {
+                //alert($("#cbopiso").val());
+                tabladata.ajax.reload(); // Esto llama al servidor con el nuevo valor de estado
+            });
+
+            $("#cbocategoria").change(function () {
+                //alert($("#cbocategoria").val());
+                tabladata.ajax.reload(); // Esto llama al servidor con el nuevo valor de estado
+            });
+
+        });
+
+
+
+
+
+                    tabla = $('#tablalector').DataTable({
+                responsive: true,
+                "ajax": {
+                    "url": '@Url.Action("ListarPersona", "Inicio")',
+                    "type": "GET",
+                    "datatype": "json",
+                    "dataSrc": function (json) {
+
+                        return json.data.filter(function (item) {
+                            return item.oTipoPersona.IdTipoPersona == 3;
+                        });
+                    }
+                },
+                "columns": [
+                    {
+                        "data": "IdPersona", "render": function (data, type, row, meta) {
+                            return $("<button>").addClass("btn btn-primary btn-select-cliente btn-sm").append(
+                                $("<i>").addClass("fas fa-check")
+                            ).attr({ "data-informacion": JSON.stringify(row) })[0].outerHTML
+
+                        },
+                        "orderable": false,
+                        "searchable": false,
+                        "width": "90px"
+                    },
+                    { "data": "Documento" },
+                    { "data": "Nombre" },
+                    { "data": "Apellido" },
+                    { "data": "Nacionalidad" }
+                ],
+                "language": {
+                    "url": "//cdn.datatables.net/plug-ins/1.10.25/i18n/Spanish.json"
+                }
+            });
+
+
+
+
+        function setInitialDates() {
+
+            var today = new Date();
+            $("#txtFechaEntradatexto").datepicker('setDate', today); // Establece la fecha de entrada a hoy
+
+            // Calcular la fecha de salida (hoy + 1 día)
+            var tomorrow = new Date(today);
+            tomorrow.setDate(tomorrow.getDate() + 1);
+
+            $("#txtFechaSalidatexto").datepicker('option', 'minDate', tomorrow); // minDate para salida es mañana
+            $("#txtFechaSalidatexto").datepicker('setDate', tomorrow); // Establece la fecha de salida a mañana
+        }
+
+
+        $("#txtFechaEntradatexto").datepicker({
+            dateFormat: "dd/mm/yy",
+            onSelect: function (selectedDate) {
+                // Cuando se selecciona una fecha en Fecha Entrada
+                var date = $(this).datepicker('getDate');
+                var nextDay = new Date(date);
+                nextDay.setDate(nextDay.getDate() + 1); // Suma un día para minDate
+
+                // Solo actualiza la restricción, sin cambiar automáticamente el valor
+                $("#txtFechaSalidatexto").datepicker('option', 'minDate', nextDay);
+                tabladata.ajax.reload();
+            }
+
+        });
+
+        $("#txtFechaSalidatexto").datepicker({
+            dateFormat: "dd/mm/yy",
+            minDate: 0
+        });
+
+        setInitialDates()
+
+
+            function generarReporte() {
+                var datos = tabladata.rows({ search: 'applied' }).data().toArray();
+
+
+
+                // Mapear a objeto plano para que ASP.NET MVC los reciba bien
+                var ocupacionesPlanas = datos.map(function (item) {
+                    return {
+                        IdRecepcion: item.IdRecepcion,
+
+                        FechaEntradaTexto: item.FechaEntradaTexto,
+                        FechaSalidaTexto: item.FechaSalidaTexto,
+                        HoraEntradaTexto: item.HoraEntradaTexto,
+                        Estado: item.Estado,
+
+                        oCliente: {
+                            Nombre: item.oCliente.Nombre,
+                            Apellido: item.oCliente.Apellido,
+                            Documento: item.oCliente.Documento,
+                            EstadoCivil: item.oCliente.EstadoCivil,
+                            Nacionalidad: item.oCliente.Nacionalidad
+
+                        },
+                        oHabitacion: {
+                            Numero: item.oHabitacion.Numero,
+                            Precio: item.oHabitacion.Precio
+                        }
+
+
+                    };
+                });
+
+                $.ajax({
+                    url: '@Url.Action("ReporteOcupacionesPdf", "Gestion")',
+                    type: "POST",
+                    data: JSON.stringify(ocupacionesPlanas),   // enviamos array plano
+                    contentType: "application/json; charset=utf-8",
+                    xhrFields: { responseType: 'blob' },
+                    success: function (data, status, xhr) {
+                        // Obtener el nombre del archivo desde la cabecera
+                        var disposition = xhr.getResponseHeader('Content-Disposition');
+                        //var fileName = "ReporteOcupaciones.pdf"; // valor por defecto
+                       // if (disposition && disposition.indexOf('filename=') !== -1) {
+                          var   fileName = disposition.split('filename=')[1].replace(/"/g, '');
+                       // }
+
+                        var blob = new Blob([data], { type: "application/pdf" });
+                        var link = document.createElement("a");
+                        link.href = window.URL.createObjectURL(blob);
+                        link.download = fileName; // usa el nombre que viene del servidor
+                        link.click();
+                    }
+                });
+            }
+
+        $("#txtdocumentobuscar").on("click", function () {
+            tabla.ajax.reload();
+            $("#clientemodal").modal("show")
+        })
+
+        //$(document).on('click', '.btn-select-cliente', function (event) {
+        //    var json = $(this).data("informacion")
+
+
+        //    $("#txtdocumento").val(json.Documento);
+        //    tabladata.ajax.reload();
+        //    $("#clientemodal").modal("hide")
+        //});
+
+
+        $(document).ready(function () {
+
+            jQuery.ajax({
+                url: '@Url.Action("ListarHabitacion", "Gestion")' + '?idpiso=0',
+                type: "GET",
+                data: null,
+                dataType: "json",
+                contentType: "application/json; charset=utf-8",
+                success: function (data) {
+                    $("<option>").attr({ "value": "0" }).text("Todos").appendTo("#cbohabitacion");
+
+                    $.each(data.data, function (index, value) {
+                        $("<option>").attr({ "value": value.IdHabitacion }).text(value.Numero).appendTo("#cbohabitacion");
+                    });
+                    $("#cbohabitacion").val($("#cbohabitacion option:first").val());
+                },
+                error: function (error) {
+                    console.log(error)
+                }
+
+            });
+
+
+        })
+
+    </script>
+}
